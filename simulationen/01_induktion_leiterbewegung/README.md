@@ -14,13 +14,13 @@ Python 3 und tkinter erforderlich (unter Windows normalerweise in Python enthalt
 ## Untersuchungen
 
 ### Bewegter Leiter
-- Flussdichte, Leiterlänge, Geschwindigkeit und Winkel einstellen.
+- Flussdichte, Leiterlänge und Geschwindigkeit einstellen.
 - B > 0: Feld in die Bildebene hinein; negative Werte: Feld aus der Bildebene heraus.
-- Vorzeichen der Geschwindigkeit bestimmt Richtung der Querkomponente; α ist der Winkel zur ausgewählten Feldrichtung.
+- Das Vorzeichen der Geschwindigkeit bestimmt die Richtung entlang der Schienen; Bewegungs- und Feldrichtung sind stets senkrecht zueinander.
 - A ist der obere Kontakt, B der untere; U_ind = φ_A − φ_B.
 - Vorzeichen, Ladungstrennung, Lorentzkraft und elektrische Kraft auf Elektronen im Gleichgewicht untersuchen.
-- Abhängigkeit von v, B, d und α wählen.
-- Start/Pause und Anfang: Leiterstab bewegt sich zwischen 0 und 60 cm auf ruhenden Metallschienen. Geschwindigkeit und Richtung folgen der Querkomponente v sin α; bei v = 0 oder paralleler Bewegung ist die Position in der Ansicht unverändert.
+- Abhängigkeit von v, B und d wählen.
+- Start/Pause und Anfang: Leiterstab bewegt sich zwischen 0 und 60 cm auf ruhenden Metallschienen. Geschwindigkeit und Richtung folgen v; bei v = 0 bleibt der Leiter stehen.
 - Position per Schieberegler bzw. Zahleneingabe einstellen. Am Ende der Messstrecke oder bei Pause wird die Darstellung angehalten (die eingestellte Geschwindigkeit bleibt als Modellparameter erhalten).
 
 ### Bewegte Leiterschleife

@@ -19,17 +19,16 @@ PURPLE="#805ca4"; LIGHT="#e9f2f7"
 ROD="Bewegter Leiter"; LOOP="Bewegte Leiterschleife"
 GAP=12.0
 ROD_TRAVEL=60.0  # cm; displayed span of the ideal measuring rails
-DEFAULTS=dict(B=200.,d=30.,v=30.,alpha=90.,n=10.,b=35.,w=80.,t=1.0,x_rod=0.)
+DEFAULTS=dict(B=200.,d=30.,v=30.,n=10.,b=35.,w=80.,t=1.0,x_rod=0.)
 PARAMS=[
  ("B","Flussdichte B / mT",-800.,800.,5.,0),
  ("d","Leiterlänge d / cm",5.,60.,1.,1),
  ("v","Geschwindigkeit v / (cm/s)",-100.,100.,1.,1),
- ("alpha","Winkel α zwischen v und B / °",0.,180.,1.,0),
  ("n","Windungszahl n",1.,100.,1.,0),
  ("b","Schleifenbreite b / cm",10.,80.,1.,1),
  ("w","Feldbreite w / cm",20.,120.,1.,1),
 ]
-PLOTS=("Geschwindigkeit v","Flussdichte B","Leiterlänge d","Winkel α")
+PLOTS=("Geschwindigkeit v","Flussdichte B","Leiterlänge d")
 
 def fmt(x,n=2):
     if abs(x)<0.5*10**(-n): x=0.
@@ -43,16 +42,16 @@ def parse(s,lo,hi):
     except ValueError:return None
     return x if math.isfinite(x) and lo<=x<=hi else None
 
-def rod(B,d,v,alpha):
-    # Positive B points INTO the image; U = potential at top minus bottom.
-    # alpha is measured from the selected direction of B; v sign sets transverse direction.
-    a=np.sin(np.deg2rad(alpha)); vp=np.where(np.abs(a)<1e-14,0.,np.asarray(v)*a)
-    return dict(vp=vp,E=np.asarray(B)*vp*1e-5,U=np.asarray(B)*np.asarray(d)*vp*1e-4)
+def rod(B,d,v):
+    # Positive B points into the image. Positive v points right along the rails.
+    # B, v and the rod (oriented vertically) are mutually perpendicular.
+    v=np.asarray(v)
+    return dict(v=v,E=np.asarray(B)*v*1e-5,U=np.asarray(B)*np.asarray(d)*v*1e-4)
 
-def rod_position(x,v,alpha,dt):
-    # Motion in projection on the stationary rails; dt is simulated time.
-    vp=float(rod(0,1,v,alpha)["vp"])
-    return min(ROD_TRAVEL,max(0.,x+vp*dt))
+def rod_position(x,v,dt):
+    # Motion along the stationary rails; dt is simulated time.
+    return min(ROD_TRAVEL,max(0.,x+v*dt))
+
 
 def duration(v,b,w):
     return (w+b+2*GAP)/abs(v) if abs(v)>1e-12 else 10.
@@ -115,25 +114,26 @@ def rod_diagram(ax,p,r):
     ax.plot([8.35,8.35],[y0,4.15-.35],color=INK,lw=1.5,zorder=3)
     ax.plot([x,x],[y0,y1],color=INK,lw=13,solid_capstyle="round",zorder=4)
     ax.plot([x,x],[y0,y1],color="#b4c0c6",lw=8,solid_capstyle="round",zorder=5)
-    vp=float(r["vp"]); U=float(r["U"])
+    vp=float(r["v"]); U=float(r["U"])
     for y,lab,sign in [(y1,"A",1),(y0,"B",-1)]:
         ax.plot(x,y,"o",ms=5,color=INK,zorder=6)
         ax.text(x-.30,y+(0.23 if sign>0 else -.23),lab,ha="right",va="center",fontsize=10,color=INK,zorder=7)
         if abs(U)>1e-12:
             charge="+" if U*sign>0 else "−"
-            ax.text(x+.27,y+(0.27 if sign>0 else -.27),charge,ha="left",va="center",fontsize=16,fontweight="bold",color=RED if charge=="+" else BLUE,zorder=8,bbox=dict(fc="white",ec="none",pad=1))
+            ax.text(x+.27,y+(0.27 if sign>0 else -.27),charge,ha="left",va="center",fontsize=16,fontweight="bold",color=RED if charge=="+" else BLUE,zorder=8)
     ax.add_patch(Circle((8.35,4.15),.35,fc="white",ec=INK,lw=1.5,zorder=4));ax.text(8.35,4.15,"V",ha="center",va="center",color=INK,zorder=5)
-    ax.text(8.8,4.15,r"$U_{\mathrm{ind}}$",va="center",fontsize=11,color=INK,bbox=dict(fc="white",ec="none",pad=1))
+    ax.text(8.8,4.15,r"$U_{\mathrm{ind}}$",va="center",fontsize=11,color=INK)
     if abs(vp)>1e-10:
         s=np.sign(vp);arrow(ax,(x,6.83),(x+1.25*s,6.83),GREEN)
-        ax.text(x+.625*s,7.16,r"$v_\perp$",ha="center",color=GREEN,fontsize=11)
-    else:ax.text(x,7.05,r"$v_\perp=0$",color=GREEN,ha="center",bbox=dict(fc="white",ec="none",pad=1))
+        ax.text(x+.625*s,7.16,r"$v$",ha="center",color=GREEN,fontsize=11)
+    else:ax.text(x,7.05,r"$v=0$",color=GREEN,ha="center")
     if abs(U)>1e-12:
-        s=np.sign(U);arrow(ax,(x-.65,4.15),(x-.65,4.15-1.10*s),RED)
-        arrow(ax,(x-1.65,4.15),(x-1.65,4.15+1.10*s),ORANGE)
-        ax.text(x-.65,4.15-1.25*s,r"$\vec F_L$",color=RED,ha="center",va="top" if s>0 else "bottom",bbox=dict(fc="white",ec="none",pad=1))
-        ax.text(x-1.65,4.15+1.25*s,r"$\vec F_{\mathrm{el}}$",color=ORANGE,ha="center",va="bottom" if s>0 else "top",bbox=dict(fc="white",ec="none",pad=1))
-        ax.text(x-1.15,4.15,"e⁻",ha="center",va="center",color=INK,bbox=dict(fc="white",ec="none",pad=1))
+        s=np.sign(U);length=min(1.1,.78*(y1-4.15))
+        arrow(ax,(x-.65,4.15),(x-.65,4.15-length*s),RED)
+        arrow(ax,(x-1.65,4.15),(x-1.65,4.15+length*s),ORANGE)
+        ax.text(x-.81,4.15-.55*length*s,r"$\vec F_L$",color=RED,ha="right",va="center",fontsize=10)
+        ax.text(x-1.80,4.15+.55*length*s,r"$\vec F_{\mathrm{el}}$",color=ORANGE,ha="right",va="center",fontsize=10)
+        ax.text(x-1.15,4.15,"e⁻",ha="center",va="center",color=INK)
     ax.text(.65,.78,"B > 0: in die Ebene (×)    ·    B < 0: aus der Ebene (·)",fontsize=9,color=INK)
     ax.text(.65,.32,"Elektronenkräfte im Gleichgewicht; ruhende Messleitungen mit Gleitkontakten.",fontsize=8.5,color="#647784")
 
@@ -155,7 +155,8 @@ def loop_diagram(ax,p,r):
     ax.plot([mid-g,mid-g],[d,d+9],color=INK,lw=1.3,zorder=4)
     ax.plot([mid+g,mid+g],[d,d+9],color=INK,lw=1.3,zorder=4)
     ax.plot([mid-g,mid+g],[d+9,d+9],color=INK,lw=1.3,zorder=4)
-    ax.text(mid,d+9," V ",ha="center",va="center",color=INK,bbox=dict(boxstyle="circle,pad=.15",fc="white",ec=INK),zorder=5,fontsize=9)
+    ax.scatter([mid],[d+9],s=185,marker="o",facecolor="white",edgecolor=INK,linewidth=1.3,zorder=5)
+    ax.text(mid,d+9,"V",ha="center",va="center",color=INK,zorder=6,fontsize=9)
     u=float(r["U"])
     if abs(u)>1e-10:
         ax.text(mid-g,d+3,"−" if u>0 else "+",ha="right",va="center",color=BLUE if u>0 else RED,fontsize=12,zorder=6)
@@ -165,7 +166,7 @@ def loop_diagram(ax,p,r):
         arrow(ax,(mid-s*length/2,-8),(mid+s*length/2,-8),GREEN)
         ax.text(mid,-12,r"$\vec v$",color=GREEN,ha="center",va="center",fontsize=10)
     else:ax.text(mid,-8,r"$v=0$",color=GREEN,ha="center")
-    ax.text((a+c)/2,d/2,r"$A_{\mathrm{S}}$" if c>a else "",color="#865b21",ha="center",va="center",fontsize=11,zorder=3,bbox=dict(fc="#ffefd0",ec="none",pad=1))
+    ax.text((a+c)/2,d/2,r"$A_{\mathrm{S}}$" if c>a else "",color="#865b21",ha="center",va="center",fontsize=11,zorder=3)
     ax.text(w/2,d+15,r"$\vec B$"+"  "+"("+("×" if B>0 else "·" if B<0 else "0")+")",ha="center",va="center",color=BLUE)
     ax.text(.02,.015,"Gelb: vom Feld durchsetzte Fläche; Voltmeter ideal, kein Schleifenstrom.",transform=ax.transAxes,color="#647784",fontsize=8.5)
 
@@ -180,14 +181,14 @@ def draw(fig,p,mode,plot=PLOTS[0]):
             info.text(.96,y,val,va="center",ha="right",fontsize=10,color=INK)
             if i<len(lines)-1:info.axhline(y-.07,xmin=.03,xmax=.97,color="#e1e7eb",lw=.8)
     if mode==ROD:
-        r=rod(p["B"],p["d"],p["v"],p["alpha"]);rod_diagram(ax,p,r)
-        table([(r"$v_\perp=v\sin\alpha$",adaptive(float(r["vp"]))+" cm/s"),(r"$E_y=-Bv_\perp$ (Pfeilrichtung)",adaptive(-float(r["E"]))+" V/m"),(r"$U_{\mathrm{ind}}=\varphi_A-\varphi_B$",adaptive(float(r["U"]))+" mV"),(r"$|F_L|=|F_{\mathrm{el}}|$",adaptive(abs(float(r["E"]))*1.602176634)+" · 10⁻¹⁹ N")])
-        info.text(.04,.23,r"$|U_{\mathrm{ind}}|=|B|\, d\,|v|\,\sin\alpha$",fontsize=14,color=INK)
+        r=rod(p["B"],p["d"],p["v"]);rod_diagram(ax,p,r)
+        table([(r"$v$",adaptive(float(r["v"]))+" cm/s"),(r"$E_y=-Bv$ (Pfeilrichtung)",adaptive(-float(r["E"]))+" V/m"),(r"$U_{\mathrm{ind}}=\varphi_A-\varphi_B$",adaptive(float(r["U"]))+" mV"),(r"$|F_L|=|F_{\mathrm{el}}|$",adaptive(abs(float(r["E"]))*1.602176634)+" · 10⁻¹⁹ N")])
+        info.text(.04,.23,r"$|U_{\mathrm{ind}}|=|B|\, d\,|v|$",fontsize=14,color=INK)
         info.text(.04,.10,"Polung hängt von Bewegungs- und Feldrichtung ab.",fontsize=9,color="#647784")
-        vals=[p["B"],p["d"],p["v"],p["alpha"]];index=[2,0,1,3][PLOTS.index(plot)]
-        limits=[(-800,800),(5,60),(-100,100),(0,180)];xx=np.linspace(*limits[index],361);args=vals.copy();args[index]=xx
+        vals=[p["B"],p["d"],p["v"]];index=[2,0,1][PLOTS.index(plot)]
+        limits=[(-800,800),(5,60),(-100,100)];xx=np.linspace(*limits[index],361);args=vals.copy();args[index]=xx
         yy=rod(*args)["U"];rg=gs[1].subgridspec(1,1);a=fig.add_subplot(rg[0])
-        graph(a,xx,yy,[r"$B$ / mT",r"$d$ / cm",r"$v$ / (cm/s)",r"$\alpha$ / °"][index],r"$U_{\mathrm{ind}}$ / mV","Induktionsspannung – Abhängigkeit",BLUE)
+        graph(a,xx,yy,[r"$B$ / mT",r"$d$ / cm",r"$v$ / (cm/s)"][index],r"$U_{\mathrm{ind}}$ / mV","Induktionsspannung – Abhängigkeit",BLUE)
         a.axvline(vals[index],color=PURPLE,ls="--",lw=1.2);a.plot(vals[index],float(r["U"]),"o",ms=7,color=PURPLE,zorder=4)
         return []
     r=loop(p["B"],p["d"],p["v"],p["n"],p["b"],p["w"],p["t"]);loop_diagram(ax,p,r)
@@ -294,7 +295,6 @@ def launch():
     common=ttk.Frame(panel);common.pack(fill="x")
     for args in PARAMS[:3]:add_control(common,*args)
     rodframe=ttk.Frame(panel)
-    add_control(rodframe,*PARAMS[3])
     ttk.Label(rodframe,text="Abhängigkeitsdiagramm",font=("Arial",10,"bold")).pack(anchor="w",pady=(8,3))
     combo=ttk.Combobox(rodframe,textvariable=plot,values=PLOTS,state="readonly");combo.pack(fill="x")
     combo.bind("<<ComboboxSelected>>",lambda e:schedule())
@@ -307,7 +307,7 @@ def launch():
     ttk.Label(rodframe,text="Wiedergabegeschwindigkeit").pack(anchor="w")
     ttk.Combobox(rodframe,textvariable=speed,values=("0,25","0,5","1,0","2,0"),state="readonly",width=10).pack(anchor="w")
     loopframe=ttk.Frame(panel)
-    for args in PARAMS[4:]:add_control(loopframe,*args)
+    for args in PARAMS[3:]:add_control(loopframe,*args)
     ttk.Separator(loopframe).pack(fill="x",pady=7)
     ttk.Label(loopframe,text="Zeit und Bewegung",font=("Arial",10,"bold")).pack(anchor="w")
     add_control(loopframe,"t","Zeit t / s",0.,duration(p["v"],p["b"],p["w"]),.01,3)
@@ -335,10 +335,9 @@ def launch():
         if not playing:return
         now=time.monotonic();dt=(now-last)*float(speed.get().replace(",","."));last=now
         if mode.get()==ROD:
-            vp=float(rod(p["B"],p["d"],p["v"],p["alpha"])["vp"])
-            # Parallel motion has no visible transverse displacement.
+            vp=p["v"]
             if abs(vp)<1e-10:stop();return
-            x=rod_position(p["x_rod"],p["v"],p["alpha"],dt)
+            x=rod_position(p["x_rod"],p["v"],dt)
             set_rod_pos(x)
             if (vp>0 and x>=ROD_TRAVEL) or (vp<0 and x<=0.):stop()
             else:timer=root.after(50,tick)
@@ -352,9 +351,9 @@ def launch():
         nonlocal playing,last,timer
         if playing:stop();return
         if mode.get()==ROD:
-            vp=float(rod(p["B"],p["d"],p["v"],p["alpha"])["vp"])
+            vp=p["v"]
             if abs(vp)<1e-10:
-                status.set("Keine Bewegung auf den Schienen: v⊥ = 0.");return
+                status.set("Keine Bewegung auf den Schienen: v = 0.");return
             if vp>0 and p["x_rod"]>=ROD_TRAVEL-1e-8:set_rod_pos(0.)
             elif vp<0 and p["x_rod"]<=1e-8:set_rod_pos(ROD_TRAVEL)
         elif p["t"]>=duration(p["v"],p["b"],p["w"])-1e-8:set_time(0.)
@@ -386,23 +385,22 @@ def launch():
 
 class ModelTests(unittest.TestCase):
     def test_rod_value_and_units(self):
-        r=rod(200,30,30,90)
+        r=rod(200,30,30)
         self.assertAlmostEqual(float(r["E"]),.06)
         self.assertAlmostEqual(float(r["U"]),18.)
     def test_rod_direction(self):
-        for B,v,a in [(200,0,90),(0,30,90),(200,30,0),(200,30,180)]:
-            self.assertAlmostEqual(float(rod(B,30,v,a)["U"]),0.)
-        self.assertAlmostEqual(float(rod(-200,30,30,90)["U"]),-18.)
-        self.assertAlmostEqual(float(rod(200,30,-30,90)["U"]),-18.)
-        self.assertAlmostEqual(float(rod(200,30,30,30)["U"]),9.)
+        for B,v in [(200,0),(0,30)]:
+            self.assertAlmostEqual(float(rod(B,30,v)["U"]),0.)
+        self.assertAlmostEqual(float(rod(-200,30,30)["U"]),-18.)
+        self.assertAlmostEqual(float(rod(200,30,-30)["U"]),-18.)
+        self.assertAlmostEqual(float(rod(200,30,15)["U"]),9.)
     def test_rod_motion(self):
-        self.assertAlmostEqual(rod_position(0,30,90,1),30)
-        self.assertAlmostEqual(rod_position(0,30,30,1),15)
-        self.assertAlmostEqual(rod_position(30,-30,90,.5),15)
-        self.assertAlmostEqual(rod_position(20,30,0,1),20)
-        self.assertAlmostEqual(rod_position(20,0,90,1),20)
-        self.assertAlmostEqual(rod_position(55,30,90,1),60)
-        self.assertAlmostEqual(rod_position(5,-30,90,1),0)
+        self.assertAlmostEqual(rod_position(0,30,1),30)
+        self.assertAlmostEqual(rod_position(0,15,1),15)
+        self.assertAlmostEqual(rod_position(30,-30,.5),15)
+        self.assertAlmostEqual(rod_position(20,0,1),20)
+        self.assertAlmostEqual(rod_position(55,30,1),60)
+        self.assertAlmostEqual(rod_position(5,-30,1),0)
     def test_loop_phases(self):
         for v in (30.,-30.):
             r=loop(200,30,v,10,35,80,np.array([0.,1.,2.,3.5,5.]))
@@ -428,7 +426,7 @@ class ModelTests(unittest.TestCase):
         from matplotlib.backends.backend_agg import FigureCanvasAgg
         f=Figure(figsize=(11,7));c=FigureCanvasAgg(f)
         for mode in (ROD,LOOP):
-            for p in (DEFAULTS.copy(),dict(DEFAULTS,B=0.,v=0.,d=5.,alpha=0.),dict(DEFAULTS,B=-800.,v=-100.,b=80.,w=20.,d=60.,t=.5)):
+            for p in (DEFAULTS.copy(),dict(DEFAULTS,B=0.,v=0.,d=5.),dict(DEFAULTS,B=-800.,v=-100.,b=80.,w=20.,d=60.,t=.5)):
                 for plot in (PLOTS if mode==ROD else (PLOTS[0],)):
                     draw(f,p,mode,plot);c.draw()
 
