@@ -1,6 +1,8 @@
 # 02 – Induktion durch Flussdichteänderung
 
-Python-Prototyp für Kapitel 3.2 des Unterrichtsskripts.
+Python- und HTML-Simulation für Kapitel 3.2 des Unterrichtsskripts.
+
+[HTML-Simulation starten](https://kn-rbg.github.io/Physik_Induktion/simulationen/02_induktion_flussdichteaenderung/simulation.html).
 
 ## Start
 
@@ -25,4 +27,4 @@ B = μ₀ μᵣ n_err I_err / l_err; positive Induktionsspannung bei zunehmendem
 
 ## Status
 
-8 automatisierte Testgruppen (Formeln und Einheiten, Skalierung, Vorzeichen, Stromverläufe, Sekantenmessung, Flussintegral, fortlaufender Diagrammaufbau, Rendering) bestanden. Interaktiver Tk-Praxistest offen; HTML folgt nach Freigabe.
+8 automatisierte Testgruppen (Formeln und Einheiten, Skalierung, Vorzeichen, Stromverläufe, Sekantenmessung, Flussintegral, fortlaufender Diagrammaufbau, Rendering) bestanden. Python vom Nutzer freigegeben. HTML: 4.617 Modell- und Sekantenfälle mit Python verglichen, simulierte DOM-Bedienprüfung bestanden. Echter Browser-/Gerätetest noch offen.
