@@ -1,6 +1,8 @@
 # 05 – Lenz’sche Regel
 
-Python-Prototyp zu Abschnitt 3.5 des Unterrichtsskripts (Kursstufe JG1/JG2).
+Python- und HTML-Simulation zu Abschnitt 3.5 des Unterrichtsskripts (Kursstufe JG1/JG2).
+
+[HTML-Simulation starten](https://kn-rbg.github.io/Physik_Induktion/simulationen/05_lenzsche_regel/simulation.html).
 
 ## Start
 
@@ -29,4 +31,4 @@ Idealisierte Schienen, homogenes Feld, rein ohmscher Stromkreis; keine Selbstind
 
 ## Status
 
-8 automatisierte Modell- und Rendering-Testgruppen bestanden. Interaktiver Tk-Praxistest offen; HTML folgt nach Freigabe.
+8 automatisierte Modell- und Rendering-Testgruppen bestanden. Python vom Nutzer freigegeben. HTML: 1.488 Modellfälle mit Python verglichen, simulierte DOM-Bedienprüfung bestanden. Echter Browser-/Gerätetest noch offen.

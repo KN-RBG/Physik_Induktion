@@ -6,6 +6,6 @@
 | 02 | [Induktion durch Flussdichteänderung](02_induktion_flussdichteaenderung/README.md) | freigegeben | [verfügbar](https://kn-rbg.github.io/Physik_Induktion/simulationen/02_induktion_flussdichteaenderung/simulation.html); Praxistest offen |
 | 03 | [Magnetischer Fluss und allgemeines Induktionsgesetz](03_magnetischer_fluss/README.md) | freigegeben | [verfügbar](https://kn-rbg.github.io/Physik_Induktion/simulationen/03_magnetischer_fluss/simulation.html); Praxistest offen |
 | 04 | [Fallender Magnet durch eine Spule](04_fallender_magnet/README.md) | freigegeben | [verfügbar](https://kn-rbg.github.io/Physik_Induktion/simulationen/04_fallender_magnet/simulation.html); Praxistest offen |
-| 05 | [Lenz’sche Regel](05_lenzsche_regel/README.md) | verfügbar; Praxistest offen | ausstehend |
+| 05 | [Lenz’sche Regel](05_lenzsche_regel/README.md) | freigegeben | [verfügbar](https://kn-rbg.github.io/Physik_Induktion/simulationen/05_lenzsche_regel/simulation.html); Praxistest offen |
 
 Alle weiteren Simulationen siehe [Projektplan](../PROJEKTPLAN.md).

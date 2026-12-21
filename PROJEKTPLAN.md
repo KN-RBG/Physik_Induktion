@@ -8,7 +8,7 @@ Abgestimmt auf Unterrichtsskript Kapitel 3, Kursstufe JG1/JG2.
 | 02 | Induktion durch Flussdichteänderung | Python freigegeben, HTML verfügbar; HTML-Praxistest offen |
 | 03 | Magnetischer Fluss und allgemeines Induktionsgesetz | Python freigegeben, HTML verfügbar; HTML-Praxistest offen |
 | 04 | Fallender Magnet durch eine Spule | Python freigegeben, HTML verfügbar; HTML-Praxistest offen |
-| 05 | Lenz’sche Regel | Python implementiert; Praxistest offen |
+| 05 | Lenz’sche Regel | Python freigegeben, HTML verfügbar; HTML-Praxistest offen |
 | 06 | Wirbelstrombremse und Waltenhofen’sches Pendel | geplant |
 | 07 | Selbstinduktion beim Ein- und Ausschalten | geplant |
 | 08 | Induktivität einer Spule | geplant |
