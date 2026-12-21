@@ -1,6 +1,8 @@
 # 04 – Fallender Magnet durch eine Spule
 
-Python-Prototyp zu Abschnitt 3.3 des Unterrichtsskripts (Kursstufe JG1/JG2).
+Python- und HTML-Simulation zu Abschnitt 3.3 des Unterrichtsskripts (Kursstufe JG1/JG2).
+
+[HTML-Simulation starten](https://kn-rbg.github.io/Physik_Induktion/simulationen/04_fallender_magnet/simulation.html).
 
 ## Start
 
@@ -28,4 +30,4 @@ Ideal unbelastete Spulen, konstantes Magnetmoment, koaxialer Durchgang, keine me
 
 ## Status
 
-8 automatisierte Modell- und Rendering-Testgruppen bestanden. Interaktiver Tk-Praxistest offen; HTML folgt nach Freigabe.
+8 automatisierte Modell- und Rendering-Testgruppen bestanden. Python vom Nutzer freigegeben. HTML: 2.196 Modellfälle mit Python verglichen, simulierte DOM-Bedienprüfung bestanden. Echter Browser-/Gerätetest noch offen.
