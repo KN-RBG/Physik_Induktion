@@ -1,0 +1,25 @@
+# Projektplan: Elektromagnetische Induktion
+
+Abgestimmt auf Unterrichtsskript Kapitel 3, Kursstufe JG1/JG2.
+
+| Nr. | Simulation | Status |
+|---|---|---|
+| 01 | Induktion durch Leiterbewegung | Python implementiert; Praxistest offen |
+| 02 | Induktion durch Flussdichteänderung | geplant |
+| 03 | Magnetischer Fluss und allgemeines Induktionsgesetz | geplant |
+| 04 | Fallender Magnet durch eine Spule | geplant |
+| 05 | Lenz’sche Regel | geplant |
+| 06 | Wirbelstrombremse und Waltenhofen’sches Pendel | geplant |
+| 07 | Selbstinduktion beim Ein- und Ausschalten | geplant |
+| 08 | Induktivität einer Spule | geplant |
+| 09 | Energie des Magnetfeldes | geplant |
+| 10 | Erzeugung sinusförmiger Wechselspannung | geplant |
+| 11 | Effektivwerte bei Wechselstrom | geplant |
+| 12 | Widerstand, Kondensator und Spule im Wechselstromkreis | geplant |
+| 13 | RLC-Reihenschaltung und Resonanz | geplant |
+
+Elektrische Wirbelfelder und fallender Magnet im Metallrohr entfallen als eigene Simulationen. Black Box, Transformator, FI-Schutzschalter, Schutzdiode und Induktionskochfeld zurückgestellt.
+
+## Standards und Ablauf
+
+Python-Prototyp → Praxistest → HTML-Version → Portal (HTML-, Python- und QR-Links) sowie zentrales Handbuch (PDF/LaTeX) ergänzen. Dezimalkomma, kursiv gesetzte Größen und normale Einheiten, mathematische Indizes, direkte Eingabefelder und Schieberegler. CSV-Export nur bei Bedarf. Virtuelle Experimente bleiben zurückgestellt.
