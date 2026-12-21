@@ -4,5 +4,6 @@
 |---|---|---|---|
 | 01 | [Induktion durch Leiterbewegung](01_induktion_leiterbewegung/README.md) | freigegeben | [verfügbar](https://kn-rbg.github.io/Physik_Induktion/simulationen/01_induktion_leiterbewegung/simulation.html); Praxistest offen |
 | 02 | [Induktion durch Flussdichteänderung](02_induktion_flussdichteaenderung/README.md) | freigegeben | [verfügbar](https://kn-rbg.github.io/Physik_Induktion/simulationen/02_induktion_flussdichteaenderung/simulation.html); Praxistest offen |
+| 03 | [Magnetischer Fluss und allgemeines Induktionsgesetz](03_magnetischer_fluss/README.md) | verfügbar; Praxistest offen | ausstehend |
 
 Alle weiteren Simulationen siehe [Projektplan](../PROJEKTPLAN.md).
