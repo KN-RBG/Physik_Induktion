@@ -16,7 +16,7 @@ Python 3 und tkinter erforderlich. Empfohlen: PC/Laptop. Selbsttest: `python mag
 - Vorlagen: nur Flussdichte, nur Spulenfläche, beide Größen, konstanter Fluss trotz Änderung, Drehung der Spule und Änderung aller drei Größen.
 - Individuelle Verläufe von B, A und Winkel α: konstant, linear oder quadratisch. Zusätzlich B umgekehrt proportional zu A zur Untersuchung der Kompensation. B₀ ist dann der Anfangswert, B₁ wird nicht benötigt. A bleibt positiv; bei festem Winkel bleibt Φ konstant.
 - Start/Pause, Anfang, Zeitregler, Wiedergabegeschwindigkeit. Alle Diagramme bauen sich synchron nur bis zum aktuellen Messzeitpunkt auf. Klick bzw. Ziehen in einem Diagramm setzt den Messzeitpunkt; Umschalt-Klick oder rechte Maustaste setzt den Intervallbeginn.
-- Sekante und Steigungsdreieck im Φ(t)-Diagramm ergeben die mittlere Änderungsrate und mittlere Induktionsspannung. Tangente verdeutlicht die momentane Änderungsrate. Die drei Beiträge zur Induktionsspannung lassen sich einzeln eingeblendet vergleichen.
+- Der magnetische Fluss wird als Momentanwert angezeigt, ohne separates Diagramm. Die mittlere Änderungsrate und mittlere Induktionsspannung lassen sich für ein Messintervall numerisch anzeigen; im Spannungsdiagramm ist der Mittelwert rot gepunktet eingezeichnet. Die drei Beiträge zur Induktionsspannung lassen sich einzeln eingeblendet vergleichen.
 - Die Flächennormale und der Winkel α sind in der Seitenansicht dargestellt; die grüne Strecke rechts verdeutlicht den Betrag der senkrecht zum Feld projizierten Fläche. Der vorzeichenbehaftete Fluss kann bei α > 90° negativ werden.
 
 ## Modell

@@ -105,7 +105,7 @@ def schematic(ax,p,r):
     ax.text(x,3.06,r"$|A_\perp|$",color=GREEN,fontsize=11,ha="center")
     ax.text(x,-3.18,adaptive(abs(float(r["Aperp"])))+" cm²",color=GREEN,fontsize=9,ha="center")
     ax.text(-5.1,-3.4,"Spulenebene (Seitenansicht)",color=ORANGE,fontsize=9,ha="left")
-def draw(fig,p,m,show_secant=True,show_tangent=False,show_parts=True):
+def draw(fig,p,m,show_interval=True,show_parts=True):
     fig.clear();fig.set_facecolor("white");t=p["t"];T=p["T"];r=model(p,m,t);me=secant(p,m,min(t,p["t1"]),t)
     gs=fig.add_gridspec(1,2,left=.035,right=.98,bottom=.07,top=.93,width_ratios=[1,1.25],wspace=.22)
     lg=gs[0].subgridspec(2,1,height_ratios=[1.15,1.3],hspace=.19)
@@ -114,7 +114,7 @@ def draw(fig,p,m,show_secant=True,show_tangent=False,show_parts=True):
     rows=[(r"$B$",adaptive(float(r["B"]))+" mT",BLUE),(r"$A$",adaptive(float(r["A"]))+" cm²",ORANGE),(r"$\alpha$",adaptive(float(r["alpha"]))+"°",GREEN),(r"$\Phi$",adaptive(float(r["phi"]))+" mWb",INK)]
     if show_parts:rows += [(r"$U_B=nA\cos\alpha\,\dot B$",adaptive(float(r["UB"]))+" mV",BLUE),(r"$U_A=nB\cos\alpha\,\dot A$",adaptive(float(r["UA"]))+" mV",ORANGE),(r"$U_\alpha=-nBA\sin\alpha\,\dot\alpha$",adaptive(float(r["Ua"]))+" mV",GREEN)]
     rows += [(r"$U_{\mathrm{ind}}$",adaptive(float(r["U"]))+" mV",PURPLE)]
-    if show_secant:rows += [(r"$\Delta\Phi/\Delta t$",adaptive(me["slope"])+" mWb/s" if me else "—",RED),(r"$\overline{U}_{\mathrm{ind}}$",adaptive(me["mean"])+" mV" if me else "—",RED)]
+    if show_interval:rows += [(r"$\Delta\Phi/\Delta t$",adaptive(me["slope"])+" mWb/s" if me else "—",RED),(r"$\overline{U}_{\mathrm{ind}}$",adaptive(me["mean"])+" mV" if me else "—",RED)]
     for i,(label,val,c) in enumerate(rows):
         yy=.96-i*.067
         info.text(.025,yy,label,va="center",fontsize=9.4,color=c);info.text(.98,yy,val,va="center",ha="right",fontsize=9.4,color=c)
@@ -122,7 +122,7 @@ def draw(fig,p,m,show_secant=True,show_tangent=False,show_parts=True):
     info.text(.02,.17,r"$\Phi=BA\cos\alpha$",color=INK,fontsize=13)
     info.text(.02,.075,r"$U_{\mathrm{ind}}=n\,\frac{\mathrm{d}\Phi}{\mathrm{d}t}=U_B+U_A+U_\alpha$",color=INK,fontsize=12)
     info.text(.02,-.015,"Messpolung vor Lenz; Winkelableitung im Bogenmaß.",color="#647784",fontsize=8)
-    rg=gs[1].subgridspec(3,1,height_ratios=[1,1.25,1.25],hspace=.64)
+    rg=gs[1].subgridspec(2,1,height_ratios=[1,1.75],hspace=.46)
     sub=rg[0].subgridspec(1,3,wspace=.55)
     tt,z=trace(p,m,t);_,full=trace(p,m,T);axes=[]
     def chart(ax,key,label,heading,c,mini=False):
@@ -143,22 +143,14 @@ def draw(fig,p,m,show_secant=True,show_tangent=False,show_parts=True):
         if key=="alpha":ax.set_yticks([0,90,180])
         f=FuncFormatter(lambda v,pos:adaptive(v));ax.xaxis.set_major_formatter(f);ax.yaxis.set_major_formatter(f);ax.tick_params(labelsize=8);ax.xaxis.label.set_size(9);ax.yaxis.label.set_size(9)
         ax.axvline(t,color=PURPLE,ls="--",lw=.9);ax.plot(t,float(r[key]),"o",color=PURPLE,ms=4,zorder=6,clip_on=False)
-        if show_secant and me and key in ("phi","U"):
-            a,b=me["t1"],me["t2"];ya=float(model(p,m,a)[key]);yb=float(r[key]);ax.axvline(a,color=RED,ls=":",lw=1);ax.plot(a,ya,"o",color=RED,ms=4,zorder=5)
-            if key=="phi":
-                ax.plot([a,b],[ya,yb],color=RED,ls="--",lw=1.5)
-                ax.plot([a,b,b],[ya,ya,yb],color=RED,ls=":",lw=1.4)
-                if b-a>.1*T:ax.text((a+b)/2,ya-.045*hi,r"$\Delta t$",ha="center",va="top",color=RED,fontsize=8)
-                if abs(yb-ya)>.12*hi:ax.text(b-.025*T,(ya+yb)/2,r"$\Delta\Phi$",ha="right",va="center",color=RED,fontsize=8)
-            else:
-                ax.hlines(me["mean"],a,b,color=RED,ls=":",lw=1.5)
-        if key=="phi" and show_tangent and t>0:
-            x0=max(0,t-.16*T);y0=float(r["phi"])+float(r["U"])/p["n"]*(x0-t)
-            ax.plot([x0,t],[y0,float(r["phi"])],color=PURPLE,ls="-.",lw=1.4)
+        if show_interval and me and key=="U":
+            a,b=me["t1"],me["t2"];ya=float(model(p,m,a)[key])
+            ax.axvline(a,color=RED,ls=":",lw=1);ax.plot(a,ya,"o",color=RED,ms=4,zorder=5)
+            ax.hlines(me["mean"],a,b,color=RED,ls=":",lw=1.5)
+            ax.text((a+b)/2,me["mean"]+.035*hi,r"$\overline{U}_{\mathrm{ind}}$",color=RED,ha="center",va="bottom",fontsize=9)
         axes.append(ax)
     for i,(key,label,heading,c) in enumerate([("B",r"$B$ / mT","Flussdichte",BLUE),("A",r"$A$ / cm²","Fläche",ORANGE),("alpha",r"$\alpha$ / °","Winkel",GREEN)]):chart(fig.add_subplot(sub[i]),key,label,heading,c,True)
-    chart(fig.add_subplot(rg[1]),"phi",r"$\Phi$ / mWb","Magnetischer Fluss (pro Windung)",INK)
-    chart(fig.add_subplot(rg[2]),"U",r"$U_{\mathrm{ind}}$ / mV","Induktionsspannung",PURPLE)
+    chart(fig.add_subplot(rg[1]),"U",r"$U_{\mathrm{ind}}$ / mV","Induktionsspannung",PURPLE)
     return axes
 
 def launch():
@@ -178,12 +170,12 @@ def launch():
     side.bind("<Enter>",lambda e:root.bind_all("<MouseWheel>",lambda e:sc.yview_scroll(-1 if e.delta>0 else 1,"units")))
     side.bind("<Leave>",lambda e:root.unbind_all("<MouseWheel>"))
     fig=Figure(figsize=(11,7.5),dpi=100);canvas=FigureCanvasTkAgg(fig,master=root);canvas.get_tk_widget().grid(row=1,column=1,sticky="nsew",padx=(0,8))
-    p=DEFAULTS.copy();m=DEFAULT_MODES.copy();show_secant=tk.BooleanVar(value=True);show_tangent=tk.BooleanVar(value=False);show_parts=tk.BooleanVar(value=True)
+    p=DEFAULTS.copy();m=DEFAULT_MODES.copy();show_interval=tk.BooleanVar(value=True);show_parts=tk.BooleanVar(value=True)
     preset=tk.StringVar(value="B und A ändern sich");mvars={key:tk.StringVar(value=m[key]) for key in m};speed=tk.StringVar(value="1,0")
     controls={};pending=None;axes=[];drag=None;playing=False;last=0.;updating=False;timer=None
     def refresh():
         nonlocal pending,axes
-        pending=None;axes=draw(fig,p,m,show_secant.get(),show_tangent.get(),show_parts.get());canvas.draw_idle()
+        pending=None;axes=draw(fig,p,m,show_interval.get(),show_parts.get());canvas.draw_idle()
     def schedule():
         nonlocal pending
         if pending is None:pending=root.after(25,refresh)
@@ -240,8 +232,7 @@ def launch():
     play=ttk.Button(buttons,text="Start",command=lambda:toggle());play.pack(side="left",expand=True,fill="x",padx=(0,3))
     ttk.Button(buttons,text="Anfang",command=lambda:rewind()).pack(side="left",expand=True,fill="x")
     add_control(panel,"t","t","s");add_control(panel,"t1","t₁","s")
-    ttk.Checkbutton(panel,text="Sekante / Steigungsdreieck",variable=show_secant,command=schedule).pack(anchor="w")
-    ttk.Checkbutton(panel,text="Tangente",variable=show_tangent,command=schedule).pack(anchor="w")
+    ttk.Checkbutton(panel,text="Mittelwerte im Messintervall",variable=show_interval,command=schedule).pack(anchor="w")
     ttk.Checkbutton(panel,text="Einzelbeiträge zur Induktionsspannung",variable=show_parts,command=schedule).pack(anchor="w")
     ttk.Label(panel,text="Wiedergabegeschwindigkeit").pack(anchor="w",pady=(3,0))
     ttk.Combobox(panel,textvariable=speed,values=("0,25","0,5","1,0","2,0"),state="readonly",width=10).pack(anchor="w")
@@ -284,7 +275,7 @@ def launch():
         for k in m:mvars[k].set(m[k])
         sync(controls);wave_ui();sync_times();schedule()
     def reset():
-        preset.set("B und A ändern sich");show_secant.set(True);show_tangent.set(False);show_parts.set(True);speed.set("1,0");choose_preset()
+        preset.set("B und A ändern sich");show_interval.set(True);show_parts.set(True);speed.set("1,0");choose_preset()
     def press(e):
         nonlocal drag
         if e.inaxes in axes and e.xdata is not None:
@@ -333,7 +324,7 @@ class ModelTests(unittest.TestCase):
         from matplotlib.backends.backend_agg import FigureCanvasAgg
         f=Figure(figsize=(11,7.5));c=FigureCanvasAgg(f)
         for vals,m in PRESETS.values():
-            p=dict(DEFAULTS,**vals);p["t"]=3.;draw(f,p,m,True,True,True);c.draw()
+            p=dict(DEFAULTS,**vals);p["t"]=3.;axes=draw(f,p,m,True,True);c.draw();self.assertEqual(len(axes),4);self.assertNotIn('Magnetischer Fluss (pro Windung)',[ax.get_title(loc='left') for ax in axes])
 if __name__=="__main__":
     if "--test" in sys.argv:unittest.main(argv=[sys.argv[0]])
     else:launch()
