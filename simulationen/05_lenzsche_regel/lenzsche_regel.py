@@ -77,7 +77,7 @@ def rod_diagram(ax,p,r,closed,drive):
         for x in np.linspace(2.75,10.47,11):
             for y in np.linspace(1.7,6.83,6):ax.text(x,y,"×" if B>0 else "·",color=BLUE,alpha=.52,ha="center",va="center",fontsize=13,zorder=0)
         ax.text(2.3,7.23,r"$\vec B$ "+("(in die Ebene)" if B>0 else "(aus der Ebene)"),ha="left",color=BLUE,fontsize=9.5)
-    else:ax.text(2.3,7.23,r"$B=0$",ha="left",color=BLUE,fontsize=10)
+    else:ax.text(2.3,7.23,r"$B=0$",ha="left",va="center",color=BLUE,fontsize=10)
     # Rails with sliding conducting rod, series switch and resistor.
     smax=max(abs(p["v0"])*p["T"],.1)
     x=6.75+3.45*float(r["x"])/smax
@@ -116,7 +116,7 @@ def magnet_diagram(ax,p,r,closed,direction,show_fields=True):
     xring=9.3;y=5.5;h=float(r["h"])*100
     # Compress axial display to available distance; fixed coil aperture.
     scale=5.8/(p["far"]+p["lm"])
-    right=xring-h*scale;left=right-p["lm"]*scale;left=max(.3,left);width=right-left
+    right=xring-max(.55,h*scale);left=right-max(1.1,p["lm"]*scale);left=max(.3,left);width=right-left
     mh=.48;pol=p["pol"];mid=(left+right)/2
     ax.plot([.35,11.6],[y,y],ls="--",color="#a4b4bc",lw=.8,zorder=0)
     ax.add_patch(Rectangle((left,y-mh),width/2,2*mh,fc=BLUE if pol==1 else RED,ec=INK,lw=1,zorder=3))
@@ -127,20 +127,27 @@ def magnet_diagram(ax,p,r,closed,direction,show_fields=True):
     # Side view, copper loop front/rear as parallel lines.
     for dx in (-.08,.08):
         ax.add_patch(Arc((xring+dx,y),.30,2*rr,theta1=0,theta2=360,color=ORANGE,lw=2,zorder=4))
-    ax.text(xring,7.32,r"Spule ($n$ Windungen)",ha="center",color=ORANGE,fontsize=9.5)
-    ax.text((right+xring)/2,y-1.0,adaptive(h)+" cm",ha="center",fontsize=9,color=INK)
-    ax.plot([right,xring],[y-.78,y-.78],color="#8292a0",lw=.8)
-    for xx in (right,xring):ax.plot([xx,xx],[y-.88,y-.68],color="#8292a0",lw=.8)
+    ax.text(xring,7.78,r"Spule ($n$ Windungen)",ha="center",va="center",color=ORANGE,fontsize=9.5)
+    # Dimension line below the entire coil, not through the coil body.
+    dy=3.78
+    ax.plot([right,xring],[dy,dy],color="#8292a0",lw=.85,zorder=2)
+    for xx in (right,xring):
+        ax.plot([xx,xx],[dy-.10,dy+.10],color="#8292a0",lw=.85,zorder=2)
+    ax.text((right+xring)/2,dy-.18,adaptive(h)+" cm",ha="center",va="top",fontsize=9,color=INK)
     v=float(r["v"]);F=float(r["F"]);I=float(r["I"])
-    arrow(ax,(mid,y+1.12),(mid+np.sign(v)*.85,y+1.12),GREEN);ax.text(mid,y+1.36,r"$\vec v$",ha="center",color=GREEN,fontsize=10)
+    vend=min(xring-.45,mid+np.sign(v)*.85)
+    arrow(ax,(mid,y+1.12),(vend,y+1.12),GREEN)
+    ax.text((mid+vend)/2,y+1.42,r"$\vec v$",ha="center",va="bottom",color=GREEN,fontsize=10)
     if abs(F)>1e-9:
-        sg=np.sign(F);arrow(ax,(mid,y-1.5),(mid+sg*.85,y-1.5),RED,2.2);ax.text(mid,y-1.8,r"$\vec F_{\mathrm{mag}}$",ha="center",color=RED,fontsize=9)
+        fend=min(xring-.45,mid+np.sign(F)*.85)
+        arrow(ax,(mid,y-1.10),(fend,y-1.10),RED,2.2)
+        ax.text(min(mid,fend)-.16,y-1.10,r"$\vec F_{\mathrm{mag}}$",ha="right",va="center",color=RED,fontsize=9)
     if show_fields:
         sg=p["pol"];arrow(ax,(xring-.55*sg,y+.30),(xring+.55*sg,y+.30),BLUE,1.8)
-        ax.text(xring+1.02,y+.42,r"$\vec B_{\mathrm{ext}}$",ha="left",color=BLUE,fontsize=10)
+        ax.text(xring+.88,y+.30,r"$\vec B_{\mathrm{ext}}$",ha="left",color=BLUE,fontsize=10)
         if abs(I)>1e-9:
             sg=np.sign(I);arrow(ax,(xring-.55*sg,y-.22),(xring+.55*sg,y-.22),GREEN,1.8)
-            ax.text(xring+1.02,y-.10,r"$\vec B_{\mathrm{ind}}$",ha="left",color=GREEN,fontsize=10)
+            ax.text(xring+.88,y-.22,r"$\vec B_{\mathrm{ind}}$",ha="left",va="center",color=GREEN,fontsize=10)
     # Separate front view from magnet side. Positive current clockwise.
     cx,cy=4.2,1.70;rad=1.10
     if closed:ax.add_patch(Circle((cx,cy),rad,ec=ORANGE,fc="none",lw=2,zorder=3))
@@ -149,7 +156,7 @@ def magnet_diagram(ax,p,r,closed,direction,show_fields=True):
         sx=cx+rad*math.cos(math.radians(33));sy=rad*math.sin(math.radians(33))
         ax.plot([sx,sx+.48],[cy-sy,cy+sy*.68],color=ORANGE,lw=2,zorder=3)
         for yy in (cy-sy,cy+sy):ax.add_patch(Circle((sx,yy),.055,fc=ORANGE,zorder=5))
-    ax.text(cx,3.1,"Blick vom Magneten auf die Spule",ha="center",fontsize=9,color=INK)
+    ax.text(cx,3.06,"Blick vom Magneten auf die Spule",ha="center",fontsize=9,color=INK)
     if show_fields:
         ax.text(cx-.38,cy+.15,"⊗" if p["pol"]>0 else "⊙",ha="center",va="center",fontsize=16,color=BLUE)
         ax.text(cx-.38,cy-.29,r"$B_{\mathrm{ext}}$",ha="center",va="center",fontsize=8,color=BLUE)
@@ -166,7 +173,7 @@ def magnet_diagram(ax,p,r,closed,direction,show_fields=True):
         ax.text(7.5,1.65,"Abstoßung" if direction==APPROACH else "Anziehung",ha="left",fontsize=12,color=RED,fontweight="bold")
         ax.text(7.5,1.18,"Kraft entgegen der Bewegung",ha="left",fontsize=9,color=INK)
     else:ax.text(7.5,1.65,r"$I_{\mathrm{ind}}=0$",ha="left",fontsize=11,color=INK)
-    ax.text(.35,.25,"Richtungen schematisch; Bewegung vorgegeben.",ha="left",fontsize=8,color="#647784")
+    ax.text(.35,.25,"Abstände und Richtungen schematisch; Bewegung vorgegeben.",ha="left",fontsize=8,color="#647784")
 
 def draw(fig,p,mode,closed=True,drive=FREE,direction=APPROACH,show_fields=True,top_chart="Spannung"):
     fig.clear();fig.set_facecolor("white");t=p["t"];T=duration(p,mode);r=model(p,mode,t,closed,drive,direction)
