@@ -16,7 +16,7 @@ Python 3 und tkinter erforderlich. Empfohlen: PC/Laptop. Selbsttest: `python ind
 - Erregerspule (Windungszahl, Länge, relative Permeabilität) und Induktionsspule (Windungszahl, Fläche) variieren.
 - Lineare Stromrampe mit kurzer Haltephase vor und nach der Rampe; Rampendauer, Anfangs- und Endstrom einstellen. Weitere Stromverläufe: konstant, Sinus (Gleichanteil und Amplitude), Dreieck und frei (fünf gleichmäßig verteilte Stromstützwerte).
 - Start/Pause, Anfang, Zeitregler und Wiedergabegeschwindigkeit. I_err(t), B(t), U_ind(t) werden synchron und nur bis zum aktuellen Messzeitpunkt dargestellt.
-- Klick in einem Diagramm setzt den Messzeitpunkt; Umschalt-Klick bzw. rechte Maustaste setzt den Intervallbeginn. Beide Zeitpunkte sind direkt einstellbar. Sekante, Steigungsdreieck und Tangente optional einblenden.
+- Klick in einem Diagramm setzt den Messzeitpunkt; Umschalt-Klick bzw. rechte Maustaste setzt den Intervallbeginn. Beide Zeitpunkte sind direkt einstellbar. Sekante, Steigungsdreieck und Tangente optional einblenden. Bei der linearen Stromrampe wird das Messintervall auf den tatsächlichen Änderungsabschnitt begrenzt: Vor der Rampe erscheint kein Steigungsdreieck, nach der Rampe bleibt es auf die Rampe beschränkt.
 - Vergleich von momentaner Änderungsrate und mittlerer Änderungsrate im Messintervall. Untersuche insbesondere die Abhängigkeit von der Rampendauer, der Induktionswindungszahl und der Spulenfläche.
 
 ## Modell

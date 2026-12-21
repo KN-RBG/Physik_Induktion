@@ -69,12 +69,19 @@ def model(p,mode,t):
     B=k*i;dB=k*di
     U=p["nind"]*p["A"]*1e-4*dB # n * cm² * mT/s -> mV
     return dict(I=i,dI=di,B=B,dB=dB,U=U,k=k)
+def measurement_bounds(p,mode,t1,t2):
+    # During a linear ramp use only the changing interval (not the holds).
+    if mode==RAMP:
+        lo=.2*p["T"];hi=1.2*p["T"]
+        t1=max(lo,min(hi,t1));t2=max(lo,min(hi,t2))
+    return t1,t2
 def secant(p,mode,t1,t2):
+    t1,t2=measurement_bounds(p,mode,t1,t2)
     dt=t2-t1
     if dt<=1e-12:return None
     a=model(p,mode,t1);b=model(p,mode,t2)
     dI=float(b["I"]-a["I"]);dB=float(b["B"]-a["B"])
-    return dict(dt=dt,dI=dI,dB=dB,slope=dI/dt,mean=p["nind"]*p["A"]*1e-4*dB/dt)
+    return dict(t1=t1,t2=t2,dt=dt,dI=dI,dB=dB,slope=dI/dt,mean=p["nind"]*p["A"]*1e-4*dB/dt)
 def trace(p,mode,end):
     T=duration(p,mode);end=min(T,max(0.,float(end)))
     if end==0:
@@ -108,15 +115,15 @@ def schematic(ax,p,r):
     for x in np.linspace(xl,xh,7):
         ax.add_patch(Ellipse((x,y),.60,2*r_pick,fill=False,edgecolor=ORANGE,lw=2.0,zorder=4))
     # Pickup leads and voltmeter above the solenoid; terminals are fixed.
-    mx=9.0;my=6.9
+    mx=6.0;my=6.9
     ax.plot([xl,xl,mx-.35],[y+r_pick,my,my],color=ORANGE,lw=1.8,zorder=4)
-    ax.plot([xh,xh,mx+.35,mx+.35],[y+r_pick,my+.52,my+.52,my],color=ORANGE,lw=1.8,zorder=4)
+    ax.plot([xh,xh,mx+.35],[y+r_pick,my,my],color=ORANGE,lw=1.8,zorder=4)
     ax.add_patch(Circle((mx,my),.35,fc="white",ec=INK,lw=1.5,zorder=5));ax.text(mx,my,"V",ha="center",va="center",color=INK,zorder=6)
-    ax.text(mx+.5,my,r"$U_{\mathrm{ind}}$",va="center",fontsize=10,color=INK)
+    ax.text(mx,my+.68,r"$U_{\mathrm{ind}}$",ha="center",va="center",fontsize=10,color=INK)
     u=float(r["U"])
     if abs(u)>1e-12:
-        ax.text(mx-.55,my+.48,"+" if u>0 else "−",color=RED if u>0 else BLUE,ha="center",fontsize=12)
-        ax.text(mx+.55,my+.48,"−" if u>0 else "+",color=BLUE if u>0 else RED,ha="center",fontsize=12)
+        ax.text(mx-.55,my+.32,"+" if u>0 else "−",color=RED if u>0 else BLUE,ha="center",fontsize=12)
+        ax.text(mx+.55,my+.32,"−" if u>0 else "+",color=BLUE if u>0 else RED,ha="center",fontsize=12)
     ax.text(6.0,1.82,r"Induktionsspule ($n_{\mathrm{ind}}, A$)",ha="center",va="top",color=ORANGE,fontsize=9.5)
     # Ideal programmable current source: symbol and leads.
     yb=.85;mid=6.
@@ -163,14 +170,19 @@ def draw(fig,p,mode,show_secant=True,show_tangent=False):
         f=FuncFormatter(lambda x,pos:adaptive(x));a.xaxis.set_major_formatter(f);a.yaxis.set_major_formatter(f);a.tick_params(labelsize=8);a.xaxis.label.set_size(10);a.yaxis.label.set_size(10)
         a.axvline(t,color=PURPLE,ls="--",lw=1.1);a.plot(t,float(r[key]),"o",color=PURPLE,ms=5,zorder=5,clip_on=False)
         if show_secant and m:
-            a.axvline(t1,color=RED,ls=":",lw=1.);a.plot(t1,float(model(p,mode,t1)[key]),"o",color=RED,ms=4,zorder=5)
+            start,end=m["t1"],m["t2"]
+            a.axvline(start,color=RED,ls=":",lw=1.);a.plot(start,float(model(p,mode,start)[key]),"o",color=RED,ms=4,zorder=5)
+            if abs(end-t)>1e-10:
+                a.axvline(end,color=RED,ls=":",lw=1.)
+                if key!="U":a.plot(end,float(model(p,mode,end)[key]),"o",color=RED,ms=4,zorder=5)
         if key=="I":
             if show_secant and m:
-                y1=float(model(p,mode,t1)["I"]);y2=float(r["I"])
-                a.plot([t1,t],[y1,y2],color=RED,ls="--",lw=1.2)
-                a.plot([t1,t,t],[y1,y1,y2],color=RED,ls=":",lw=1.2)
-                if abs(t-t1)>.08*T:a.text((t+t1)/2,y1-.075*maxval,r"$\Delta t$",ha="center",va="top",color=RED,fontsize=8)
-                if abs(y2-y1)>.1*maxval:a.text(t-.025*T,(y1+y2)/2,r"$\Delta I$",ha="right",color=RED,fontsize=8)
+                start,end=m["t1"],m["t2"]
+                y1=float(model(p,mode,start)["I"]);y2=float(model(p,mode,end)["I"])
+                a.plot([start,end],[y1,y2],color=RED,ls="--",lw=1.2)
+                a.plot([start,end,end],[y1,y1,y2],color=RED,ls=":",lw=1.2)
+                if abs(end-start)>.08*T:a.text((end+start)/2,y1-.075*maxval,r"$\Delta t$",ha="center",va="top",color=RED,fontsize=8)
+                if abs(y2-y1)>.1*maxval:a.text(end-.025*T,(y1+y2)/2,r"$\Delta I$",ha="right",color=RED,fontsize=8)
             if show_tangent and t>0:
                 x0=max(0,t-.16*T);x=np.array([x0,t]);y=float(r["I"])+float(r["dI"])*(x-t)
                 a.plot(x,y,color=PURPLE,ls="-.",lw=1.4)
@@ -203,15 +215,23 @@ def launch():
     def schedule():
         nonlocal pending
         if pending is None:pending=root.after(25,refresh)
+    def interval_limits():
+        if mode.get()==RAMP:
+            lo=.2*p["T"];return lo,max(lo,min(p["t"],1.2*p["T"]))
+        return 0.,p["t"]
     def sync_times():
         nonlocal updating
         updating=True
+        lo,hi=interval_limits();p["t1"]=max(lo,min(hi,p["t1"]))
         for key in ("t","t1"):
-            fr,scale,sv,label=controls[key];scale.configure(to=duration(p,mode.get()) if key=="t" else max(p["t"],1e-12))
+            fr,scale,sv,label=controls[key]
+            if key=="t":scale.configure(from_=0.,to=duration(p,mode.get()))
+            else:scale.configure(from_=lo,to=max(lo+1e-12,hi))
             scale.set(p[key]);sv.set(fmt(p[key],3))
         updating=False
     def set_time(t,t1=False):
-        if t1:p["t1"]=max(0.,min(p["t"],float(t)))
+        if t1:
+            lo,hi=interval_limits();p["t1"]=max(lo,min(hi,float(t)))
         else:
             p["t"]=max(0.,min(duration(p,mode.get()),float(t)));p["t1"]=min(p["t"],p["t1"])
         sync_times();schedule()
@@ -236,8 +256,8 @@ def launch():
         scale=ttk.Scale(frame,from_=lo,to=hi,orient="horizontal");scale.pack(fill="x",pady=(3,0))
         controls[key]=(frame,scale,sv,lab);scale.set(p[key]);scale.configure(command=lambda val:change(key,float(val),True))
         def confirm(e=None):
-            high=duration(p,mode.get()) if key=="t" else p["t"] if key=="t1" else hi
-            val=parse(sv.get(),lo,high)
+            low,high=interval_limits() if key=="t1" else (lo,duration(p,mode.get()) if key=="t" else hi)
+            val=parse(sv.get(),low,high)
             if val is None:sv.set(fmt(p[key],digits));root.bell()
             elif key not in ("t","t1") or abs(val-p[key])>.0005:change(key,val)
         ent.bind("<Return>",confirm);ent.bind("<FocusOut>",confirm)
@@ -264,7 +284,7 @@ def launch():
     ttk.Label(panel,text="Wiedergabegeschwindigkeit").pack(anchor="w")
     ttk.Combobox(panel,textvariable=speed,values=("0,25","0,5","1,0","2,0"),state="readonly",width=10).pack(anchor="w")
     ttk.Button(panel,text="Zurücksetzen",command=lambda:reset()).pack(fill="x",pady=7)
-    ttk.Label(panel,text="Klick im Diagramm: Messzeitpunkt. Umschalt-Klick: Intervallbeginn.",wraplength=275,foreground="#647784").pack(anchor="w",pady=4)
+    ttk.Label(panel,text="Klick: Messzeitpunkt. Umschalt-Klick: Intervallbeginn. Bei der Stromrampe nur im Änderungsabschnitt.",wraplength=275,foreground="#647784").pack(anchor="w",pady=4)
     def stop():
         nonlocal playing,timer
         playing=False;play.configure(text="Start")
@@ -338,6 +358,11 @@ class ModelTests(unittest.TestCase):
         p=DEFAULTS.copy();r=secant(p,RAMP,.6,3.6)
         self.assertAlmostEqual(r["slope"],1.);self.assertAlmostEqual(r["mean"],float(model(p,RAMP,2.)["U"]))
         self.assertIsNone(secant(p,RAMP,1.,1.))
+        # Neither the leading nor the trailing constant-current hold changes the measured ramp slope.
+        self.assertIsNone(secant(p,RAMP,0.,.3))
+        q=secant(p,RAMP,0.,2.);self.assertAlmostEqual(q["t1"],.6);self.assertAlmostEqual(q["slope"],1.)
+        q=secant(p,RAMP,0.,4.2);self.assertAlmostEqual(q["t1"],.6);self.assertAlmostEqual(q["t2"],3.6);self.assertAlmostEqual(q["dt"],3.);self.assertAlmostEqual(q["slope"],1.)
+        p=dict(DEFAULTS,I0=3.,I1=0.);q=secant(p,RAMP,0.,4.2);self.assertAlmostEqual(q["slope"],-1.)
     def test_integral(self):
         for mode in MODES:
             p=dict(DEFAULTS,I0=-2.,I1=4.,amp=3.)
