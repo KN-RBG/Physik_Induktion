@@ -2,6 +2,6 @@
 
 | Nr. | Thema | Python | HTML |
 |---|---|---|---|
-| 01 | [Induktion durch Leiterbewegung](01_induktion_leiterbewegung/README.md) | verfügbar; Praxistest offen | ausstehend |
+| 01 | [Induktion durch Leiterbewegung](01_induktion_leiterbewegung/README.md) | freigegeben | [verfügbar](https://kn-rbg.github.io/Physik_Induktion/simulationen/01_induktion_leiterbewegung/simulation.html); Praxistest offen |
 
 Alle weiteren Simulationen siehe [Projektplan](../PROJEKTPLAN.md).

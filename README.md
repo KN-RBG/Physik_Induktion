@@ -9,4 +9,4 @@ Physik Kursstufe JG1/JG2 – Simulationen zur elektromagnetischen Induktion, ana
 - [Virtuelle Experimente (zurückgestellt)](virtuelle_experimente/README.md)
 - [Zentrales Simulationsportal](https://kn-rbg.github.io/Physik_Simulationen/)
 
-Stand: 13 Simulationen geplant; Simulation 01 in Python implementiert, Praxistest und HTML-Version offen. Das zentrale Portal und das gemeinsame Handbuch werden nach Fertigstellung der HTML-Version aktualisiert.
+Stand: 13 Simulationen geplant; Simulation 01 in Python freigegeben und als HTML implementiert; HTML-Praxistest offen.

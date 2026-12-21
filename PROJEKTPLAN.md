@@ -4,7 +4,7 @@ Abgestimmt auf Unterrichtsskript Kapitel 3, Kursstufe JG1/JG2.
 
 | Nr. | Simulation | Status |
 |---|---|---|
-| 01 | Induktion durch Leiterbewegung | Python implementiert; Praxistest offen |
+| 01 | Induktion durch Leiterbewegung | Python freigegeben, HTML verfügbar; HTML-Praxistest offen |
 | 02 | Induktion durch Flussdichteänderung | geplant |
 | 03 | Magnetischer Fluss und allgemeines Induktionsgesetz | geplant |
 | 04 | Fallender Magnet durch eine Spule | geplant |

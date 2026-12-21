@@ -1,6 +1,6 @@
 # 01 – Induktion durch Leiterbewegung
 
-Python-Prototyp für Kapitel 3.1 des Unterrichtsskripts.
+Simulation für Kapitel 3.1 des Unterrichtsskripts. [HTML-Version öffnen](https://kn-rbg.github.io/Physik_Induktion/simulationen/01_induktion_leiterbewegung/simulation.html).
 
 ## Start
 
@@ -34,4 +34,4 @@ Python 3 und tkinter erforderlich (unter Windows normalerweise in Python enthalt
 
 ## Status
 
-11 automatisierte Testgruppen (einschließlich beschleunigter Bewegung, Flussintegral, schrittweisem Kurvenaufbau und Diagramm-Rendering) bestanden. Interaktiver Tk-Praxistest auf Nutzer-PC offen. HTML folgt nach Freigabe.
+11 automatisierte Testgruppen (einschließlich beschleunigter Bewegung, Flussintegral, schrittweisem Kurvenaufbau und Diagramm-Rendering) bestanden. Python vom Nutzer freigegeben. HTML: 2781 Python/JavaScript-Vergleichsfälle und simulierte DOM-Bedienprüfung bestanden. Browser-Praxistest offen.
