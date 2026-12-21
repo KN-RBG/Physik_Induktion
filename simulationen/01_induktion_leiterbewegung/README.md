@@ -25,12 +25,13 @@ Python 3 und tkinter erforderlich (unter Windows normalerweise in Python enthalt
 
 ### Bewegte Leiterschleife
 - Windungszahl, Schleifenlänge und -breite, Feldbreite, Flussdichte und Geschwindigkeit variieren.
-- Start/Pause, Anfang oder Zeitregler und direkte Zeiteingabe; Zeitmarke in einem Diagramm anklicken bzw. ziehen.
-- Gelb: Schnittfläche der Schleife mit dem Magnetfeld; A_S(t), Φ(t) pro Windung und U_ind(t) werden synchron angezeigt.
+- Gleichförmige oder gleichmäßig beschleunigte Bewegung auswählen. Im beschleunigten Modus ist die Geschwindigkeitsvorgabe die Anfangsgeschwindigkeit v₀; a ist eine konstante, vorzeichenbehaftete Beschleunigung. Negative Beschleunigung kann zur Richtungsumkehr führen. Bei v₀ = 0 bestimmt a die Startrichtung.
+- Start/Pause, Anfang oder Zeitregler und direkte Zeiteingabe; Zeitmarke in einem Diagramm anklicken bzw. ziehen. Die Kurven werden nur bis zum aktuellen Zeitpunkt gezeichnet. Änderungen an Versuchsparametern beginnen eine neue Messung.
+- Gelb: Schnittfläche der Schleife mit dem Magnetfeld; A_S(t) und U_ind(t) werden synchron angezeigt. Aktuelle Geschwindigkeit v(t) numerisch ablesen.
 - Bei positiver Flussdichte ist die Spannung beim Eintauchen positiv, entsprechend der Messkonvention des Skripts 3.1. Die gezeigte Klemmenspannung ist bei Feldausrichtung in die Ebene positiv am rechten Anschluss der Messlücke. Bei konsistent orientierter Umlaufspannung gilt Faradays Gesetz mit Minuszeichen.
-- Bei v = 0 steht die Schleife teilweise im Feld. Bei negativer Geschwindigkeit erfolgt der Durchlauf von der anderen Seite.
-- Die Rechteckimpulse sind eine Idealisierung durch scharfe, homogene Feldgrenzen. An Knickstellen wird die rechtsseitige Ableitung in Zeitrichtung angezeigt. Randfelder, Selbstinduktion und Belastung des idealen Voltmeters fehlen; kein Schleifenstrom.
+- Bei v₀ = 0 und a = 0 steht die Schleife teilweise im Feld. Bei negativer Anfangsgeschwindigkeit (oder negativer Beschleunigung aus der Ruhe) beginnt der Durchlauf von rechts. Der Versuch endet am gegenüberliegenden Rand der Messstrecke oder nach Rückkehr zum Ausgangsrand.
+- Die Spannungssprünge sind eine Idealisierung durch scharfe, homogene Feldgrenzen. Bei gleichförmiger Bewegung entstehen Rechteckimpulse, bei konstanter Beschleunigung lineare Spannungsverläufe während des Ein- und Austauchens. An Knickstellen wird die rechtsseitige Ableitung in Zeitrichtung angezeigt. Randfelder, Selbstinduktion und Belastung des idealen Voltmeters fehlen; kein Schleifenstrom.
 
 ## Status
 
-8 automatisierte Testgruppen (Formeln, Einheiten, Vorzeichen, Leiterbewegung, Flächenüberdeckung, Stillstand, Flussintegral und Diagramm-Rendering) bestanden. Interaktiver Tk-Praxistest auf Nutzer-PC offen. HTML folgt nach Freigabe.
+11 automatisierte Testgruppen (einschließlich beschleunigter Bewegung, Flussintegral, schrittweisem Kurvenaufbau und Diagramm-Rendering) bestanden. Interaktiver Tk-Praxistest auf Nutzer-PC offen. HTML folgt nach Freigabe.

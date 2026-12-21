@@ -19,7 +19,7 @@ PURPLE="#805ca4"; LIGHT="#e9f2f7"
 ROD="Bewegter Leiter"; LOOP="Bewegte Leiterschleife"
 GAP=12.0
 ROD_TRAVEL=60.0  # cm; displayed span of the ideal measuring rails
-DEFAULTS=dict(B=200.,d=30.,v=30.,n=10.,b=35.,w=80.,t=1.0,x_rod=0.)
+DEFAULTS=dict(B=200.,d=30.,v=30.,n=10.,b=35.,w=80.,a=15.,t=0.,x_rod=0.)
 PARAMS=[
  ("B","Flussdichte B / mT",-800.,800.,5.,0),
  ("d","Leiterlänge d / cm",5.,60.,1.,1),
@@ -27,6 +27,7 @@ PARAMS=[
  ("n","Windungszahl n",1.,100.,1.,0),
  ("b","Schleifenbreite b / cm",10.,80.,1.,1),
  ("w","Feldbreite w / cm",20.,120.,1.,1),
+ ("a","Beschleunigung a / (cm/s²)",-50.,50.,.5,1),
 ]
 PLOTS=("Geschwindigkeit v","Flussdichte B","Leiterlänge d")
 
@@ -53,33 +54,75 @@ def rod_position(x,v,dt):
     return min(ROD_TRAVEL,max(0.,x+v*dt))
 
 
-def duration(v,b,w):
-    return (w+b+2*GAP)/abs(v) if abs(v)>1e-12 else 10.
+def travel_direction(v,a):
+    return -1. if (v<0 or (v==0 and a<0)) else 1.
 
-def loop(B,d,v,n,b,w,t):
-    t=np.asarray(t,dtype=float); T=duration(v,b,w)
-    if v>0: x=-GAP-b+v*t
-    elif v<0: x=w+GAP+v*t
-    else: x=np.full_like(t,-b/2)
+def duration(v,b,w,a=0.):
+    L=w+b+2*GAP;u=abs(v);q=a*travel_direction(v,a)
+    if q==0:return L/u if u>0 else 10.
+    discriminant=u*u+2*q*L
+    if discriminant>=0:
+        return 2*L/(u+math.sqrt(discriminant))
+    # Deceleration followed by reversal; stop on returning to the start.
+    return -2*u/q
+
+def loop(B,d,v,n,b,w,t,a=0.):
+    t=np.asarray(t,dtype=float);T=duration(v,b,w,a)
+    direction=travel_direction(v,a)
+    if v!=0 or a!=0:
+        x=(-GAP-b if direction>0 else w+GAP)+v*t+.5*a*t*t
+    else:x=np.full_like(t,-b/2)
+    velocity=v+a*t
     right=x+b
     overlap=np.maximum(0.,np.minimum(right,w)-np.maximum(x,0.))
-    # right-hand time derivative at sharp field boundaries; no impulse.
+    # Right-hand time derivative at sharp field boundaries.
     eps=1e-8
-    if v>0: inside_r=(right>=-eps)&(right<w-eps); inside_l=(x>=-eps)&(x<w-eps)
-    elif v<0: inside_r=(right>eps)&(right<=w+eps); inside_l=(x>eps)&(x<=w+eps)
-    else: inside_r=inside_l=np.zeros_like(t,dtype=bool)
-    dA=d*v*(inside_r.astype(float)-inside_l.astype(float))
+    inside_r=np.where(velocity>0,(right>=-eps)&(right<w-eps),(right>eps)&(right<=w+eps))
+    inside_l=np.where(velocity>0,(x>=-eps)&(x<w-eps),(x>eps)&(x<=w+eps))
+    dA=d*velocity*(inside_r.astype(float)-inside_l.astype(float))
     A=d*overlap # cm²
     # Phi uses normal INTO image; positive terminal convention is opposite
     # to the matching clockwise circulation. U = + n dPhi/dt (as in script 3.1).
     phi=B*A*1e-4  # mWb
     u=n*B*dA*1e-4  # mV
-    return dict(T=T,x=x,A=A,phi=phi,U=u,dA=dA,inside_r=inside_r,inside_l=inside_l)
+    return dict(T=T,x=x,A=A,phi=phi,U=u,dA=dA,v=velocity,inside_r=inside_r,inside_l=inside_l)
 
-def event_times(v,b,w):
-    T=duration(v,b,w)
-    if v==0:return [0.,T]
-    return sorted(set([0.,T]+[(GAP+z)/abs(v) for z in (0.,b,w,w+b)]))
+def event_times(v,b,w,a=0.):
+    T=duration(v,b,w,a);u=abs(v);q=a*travel_direction(v,a)
+    times=[0.,T]
+    if v==0 and a==0:return times
+    for z in (0.,b,w,w+b):
+        dist=GAP+z
+        if q==0:roots=[dist/u]
+        else:
+            disc=u*u+2*q*dist
+            if disc<0:continue
+            sq=math.sqrt(disc)
+            roots=[2*dist/(u+sq)]
+            if q<0:roots.append((-u-sq)/q)
+        times.extend(x for x in roots if 0<x<T)
+    if q<0 and 0<-u/q<T:times.append(-u/q)
+    return sorted(set(times))
+
+def visible_trace(B,d,v,n,b,w,t,a=0.):
+    # Reveal only measured times. Sample each smooth segment and treat
+    # ideal boundary jumps with duplicated timestamps and one-sided limits.
+    T=duration(v,b,w,a);t=max(0.,min(T,float(t)))
+    now=loop(B,d,v,n,b,w,t,a)
+    if t==0:return np.array([0.]),np.array([float(now["A"])]),np.array([float(now["U"])])
+    events=sorted(set([e for e in event_times(v,b,w,a) if e<t]+[t]))
+    tt=[];areas=[];volts=[]
+    for lo,hi in zip(events[:-1],events[1:]):
+        if hi<=lo:continue
+        samples=np.linspace(lo,hi,max(2,math.ceil(160*(hi-lo)/T)+1))
+        m=loop(B,d,v,n,b,w,(lo+hi)/2,a)
+        f=d*(float(m["inside_r"])-float(m["inside_l"]))
+        tt.extend(samples)
+        areas.extend(loop(B,d,v,n,b,w,samples,a)["A"])
+        volts.extend(n*B*f*(v+a*samples)*1e-4)
+    tt.append(t);areas.append(float(now["A"]));volts.append(float(now["U"]))
+    return np.asarray(tt),np.asarray(areas),np.asarray(volts)
+
 
 def arrow(ax,p,q,color=GREEN,lw=2,scale=13):
     ax.add_patch(FancyArrowPatch(p,q,arrowstyle="-|>",mutation_scale=scale,lw=lw,color=color,zorder=6))
@@ -138,7 +181,7 @@ def rod_diagram(ax,p,r):
     ax.text(.65,.32,"Elektronenkräfte im Gleichgewicht; ruhende Messleitungen mit Gleitkontakten.",fontsize=8.5,color="#647784")
 
 def loop_diagram(ax,p,r):
-    B,d,v,b,w=p["B"],p["d"],p["v"],p["b"],p["w"];x=float(r["x"])
+    B,d,v,b,w=p["B"],p["d"],float(r["v"]),p["b"],p["w"];x=float(r["x"])
     ymin=-.35*d-16; ymax=d+22
     ax.set(xlim=(-b-GAP-8,w+b+GAP+8),ylim=(ymin,ymax));ax.axis("off");title(ax,"Leiterschleife im begrenzten Magnetfeld")
     # Field taller than loop; schematic ideal sharp boundary.
@@ -162,7 +205,7 @@ def loop_diagram(ax,p,r):
         ax.text(mid-g,d+3,"−" if u>0 else "+",ha="right",va="center",color=BLUE if u>0 else RED,fontsize=12,zorder=6)
         ax.text(mid+g,d+3,"+" if u>0 else "−",ha="left",va="center",color=RED if u>0 else BLUE,fontsize=12,zorder=6)
     if abs(v)>1e-12:
-        s=np.sign(v);length=min(b*.45,16)
+        s=np.sign(v);length=min(b*.45,16)*min(1.0,.35+abs(v)/100)
         arrow(ax,(mid-s*length/2,-8),(mid+s*length/2,-8),GREEN)
         ax.text(mid,-12,r"$\vec v$",color=GREEN,ha="center",va="center",fontsize=10)
     else:ax.text(mid,-8,r"$v=0$",color=GREEN,ha="center")
@@ -191,23 +234,23 @@ def draw(fig,p,mode,plot=PLOTS[0]):
         graph(a,xx,yy,[r"$B$ / mT",r"$d$ / cm",r"$v$ / (cm/s)"][index],r"$U_{\mathrm{ind}}$ / mV","Induktionsspannung – Abhängigkeit",BLUE)
         a.axvline(vals[index],color=PURPLE,ls="--",lw=1.2);a.plot(vals[index],float(r["U"]),"o",ms=7,color=PURPLE,zorder=4)
         return []
-    r=loop(p["B"],p["d"],p["v"],p["n"],p["b"],p["w"],p["t"]);loop_diagram(ax,p,r)
+    acc=p.get("a",0.) if p.get("accelerated",False) else 0.
+    r=loop(p["B"],p["d"],p["v"],p["n"],p["b"],p["w"],p["t"],acc);loop_diagram(ax,p,r)
     dA=float(r["dA"]);A=float(r["A"])
     state="Fläche wächst" if dA>1e-8 else "Fläche nimmt ab" if dA < -1e-8 else "Fläche konstant"
-    table([(r"$t$",adaptive(p["t"])+" s"),(r"$A_{\mathrm{S}}$",adaptive(A)+" cm²"),(r"$\mathrm{d}A_{\mathrm{S}}/\mathrm{d}t$",adaptive(dA)+" cm²/s"),(r"$\Phi$ (pro Windung)",adaptive(float(r["phi"]))+" mWb"),(r"$U_{\mathrm{ind}}$",adaptive(float(r["U"]))+" mV")])
+    table([(r"$t$",adaptive(p["t"])+" s"),(r"$v(t)$",adaptive(float(r["v"]))+" cm/s"),(r"$A_{\mathrm{S}}$",adaptive(A)+" cm²"),(r"$\mathrm{d}A_{\mathrm{S}}/\mathrm{d}t$",adaptive(dA)+" cm²/s"),(r"$U_{\mathrm{ind}}$",adaptive(float(r["U"]))+" mV")])
     info.text(.04,.20,r"$U_{\mathrm{ind}}=nB\,\frac{\mathrm{d}A_{\mathrm{S}}}{\mathrm{d}t}$",fontsize=14,color=INK)
     info.text(.04,.065,state+" · Polung gemäß eingezeichnetem Voltmeter.",fontsize=9,color="#647784")
-    T=float(r["T"]);events=event_times(p["v"],p["b"],p["w"]);tt=np.array(events)
-    values=loop(p["B"],p["d"],p["v"],p["n"],p["b"],p["w"],tt)
-    mids=np.array([(a+b)/2 for a,b in zip(events[:-1],events[1:])]);u=loop(p["B"],p["d"],p["v"],p["n"],p["b"],p["w"],mids)["U"]
-    # duplicated vertices give exact vertical steps, even when b > w.
-    ts=np.repeat(tt,2)[1:-1];us=np.repeat(u,2)
-    rg=gs[1].subgridspec(3,1,hspace=.79);axes=[]
-    for i,(tx,y,key,unit,heading,c) in enumerate([(tt,values["A"],"A",r"$A_{\mathrm{S}}$ / cm²","Durchsetzte Fläche",ORANGE),(tt,values["phi"],"phi",r"$\Phi$ / mWb","Magnetischer Fluss pro Windung",GREEN),(ts,us,"U",r"$U_{\mathrm{ind}}$ / mV","Induktionsspannung",BLUE)]):
-        a=fig.add_subplot(rg[i]);graph(a,tx,y,r"$t$ / s",unit,heading,c);a.set_xlim(0,T);a.axvline(p["t"],color=PURPLE,ls="--",lw=1.1);a.plot(p["t"],float(r[key]),"o",color=PURPLE,ms=5,clip_on=False,zorder=5)
+    T=float(r["T"]);tt,aa,uu=visible_trace(p["B"],p["d"],p["v"],p["n"],p["b"],p["w"],p["t"],acc)
+    rg=gs[1].subgridspec(2,1,hspace=.46);axes=[]
+    amax=p["d"]*min(p["b"],p["w"])
+    umax=p["n"]*abs(p["B"])*p["d"]*max(abs(p["v"]),abs(p["v"]+acc*T))*1e-4
+    for i,(y,key,unit,heading,c,lim) in enumerate([(aa,"A",r"$A_{\mathrm{S}}$ / cm²","Durchsetzte Fläche",ORANGE,(-.05*amax,1.12*amax)),(uu,"U",r"$U_{\mathrm{ind}}$ / mV","Induktionsspannung",BLUE,(-max(1.,umax)*1.12,max(1.,umax)*1.12))]):
+        a=fig.add_subplot(rg[i]);graph(a,tt,y,r"$t$ / s",unit,heading,c);a.set_xlim(0,T);a.set_ylim(*lim)
+        a.axvline(p["t"],color=PURPLE,ls="--",lw=1.1);a.plot(p["t"],float(r[key]),"o",color=PURPLE,ms=5,clip_on=False,zorder=5)
         axes.append(a)
-    for a0,b0,u0 in zip(events[:-1],events[1:],u):
-        axes[-1].fill_between([a0,b0],[0,0],[u0,u0],color=BLUE if u0>=0 else ORANGE,alpha=.18)
+    axes[-1].fill_between(tt,0,uu,where=uu>=0,color=BLUE,alpha=.18,interpolate=True)
+    axes[-1].fill_between(tt,0,uu,where=uu<=0,color=ORANGE,alpha=.18,interpolate=True)
     return axes
 
 def launch():
@@ -231,8 +274,10 @@ def launch():
     fig=Figure(figsize=(10.7,7),dpi=100);canvas=FigureCanvasTkAgg(fig,master=root)
     canvas.get_tk_widget().grid(row=1,column=1,sticky="nsew",padx=(0,8))
     p=DEFAULTS.copy();mode=tk.StringVar(value=ROD);plot=tk.StringVar(value=PLOTS[0])
-    controls={};pending=None;axes=[];drag=False;playing=False;last=0.;updating=False;timer=None
-    status=tk.StringVar(value="");speed=tk.StringVar(value="1,0")
+    controls={};labels={};pending=None;axes=[];drag=False;playing=False;last=0.;updating=False;timer=None
+    status=tk.StringVar(value="");speed=tk.StringVar(value="1,0");motion=tk.StringVar(value="Gleichförmig")
+    def acc():return p["a"] if p.get("accelerated",False) else 0.
+    def total_time():return duration(p["v"],p["b"],p["w"],acc())
     def refresh():
         nonlocal pending,axes
         pending=None
@@ -243,7 +288,7 @@ def launch():
         if pending is None:pending=root.after(25,refresh)
     def set_time(t):
         nonlocal updating
-        T=duration(p["v"],p["b"],p["w"])
+        T=total_time()
         p["t"]=min(T,max(0.,float(t)))
         updating=True
         controls["t"][1].set(p["t"]);controls["t"][2].set(fmt(p["t"],3))
@@ -258,33 +303,36 @@ def launch():
         nonlocal updating
         if updating:return
         if key=="t":
-            set_time(value);return
+            stop();set_time(value);return
         if key=="x_rod":
             set_rod_pos(value);return
-        oldT=duration(p["v"],p["b"],p["w"])
         lo,hi,step,digits=next((x[2:] for x in PARAMS if x[0]==key))
         value=float(value)
         if from_scale:value=round(value/step)*step
         if key=="n":value=round(value)
-        p[key]=max(lo,min(hi,value))
+        previous=p[key];p[key]=max(lo,min(hi,value))
         updating=True
         controls[key][1].set(p[key]);controls[key][2].set(fmt(p[key],digits))
         updating=False
-        if key in ("v","b","w"):
-            newT=duration(p["v"],p["b"],p["w"]);controls["t"][1].configure(to=newT)
-            set_time(p["t"]/oldT*newT)
+        if p[key]!=previous and key in ("B","d","v","n","b","w","a"):
+            # A changed experiment starts a fresh trace, not a rescaled old trace.
+            if mode.get()==LOOP:stop()
+            updating=True
+            controls["t"][1].configure(to=total_time())
+            updating=False
+            set_time(0.)
         schedule()
     def add_control(parent,key,label,lo,hi,step,digits):
         frame=ttk.Frame(parent);frame.pack(fill="x",pady=(4,4))
         top=ttk.Frame(frame);top.pack(fill="x")
-        ttk.Label(top,text=label,font=("Arial",10,"italic")).pack(side="left")
+        labels[key]=ttk.Label(top,text=label,font=("Arial",10,"italic"));labels[key].pack(side="left")
         sv=tk.StringVar(value=fmt(p[key],digits))
         ent=ttk.Entry(top,textvariable=sv,width=8,justify="right");ent.pack(side="right")
         scale=ttk.Scale(frame,from_=lo,to=hi,orient="horizontal");scale.pack(fill="x",pady=(3,0))
         controls[key]=(frame,scale,sv);scale.set(p[key]);scale.configure(command=lambda val:change(key,float(val),True))
         def confirm(e=None):
             low,high=lo,hi
-            if key=="t":high=duration(p["v"],p["b"],p["w"])
+            if key=="t":high=total_time()
             val=parse(sv.get(),low,high)
             if val is None:sv.set(fmt(p[key],digits));root.bell()
             else:change(key,val)
@@ -307,15 +355,22 @@ def launch():
     ttk.Label(rodframe,text="Wiedergabegeschwindigkeit").pack(anchor="w")
     ttk.Combobox(rodframe,textvariable=speed,values=("0,25","0,5","1,0","2,0"),state="readonly",width=10).pack(anchor="w")
     loopframe=ttk.Frame(panel)
-    for args in PARAMS[3:]:add_control(loopframe,*args)
-    ttk.Separator(loopframe).pack(fill="x",pady=7)
-    ttk.Label(loopframe,text="Zeit und Bewegung",font=("Arial",10,"bold")).pack(anchor="w")
-    add_control(loopframe,"t","Zeit t / s",0.,duration(p["v"],p["b"],p["w"]),.01,3)
-    buttons=ttk.Frame(loopframe);buttons.pack(fill="x",pady=(6,4))
+    for args in PARAMS[3:6]:add_control(loopframe,*args)
+    ttk.Separator(loopframe).pack(fill="x",pady=6)
+    ttk.Label(loopframe,text="Bewegungsart",font=("Arial",10,"bold")).pack(anchor="w")
+    motion_combo=ttk.Combobox(loopframe,textvariable=motion,values=("Gleichförmig","Beschleunigt (a konstant)"),state="readonly")
+    motion_combo.pack(fill="x",pady=(3,2));motion_combo.bind("<<ComboboxSelected>>",lambda e:motion_changed())
+    accel_frame=ttk.Frame(loopframe)
+    add_control(accel_frame,*PARAMS[6])
+    timeframe=ttk.Frame(loopframe);timeframe.pack(fill="x")
+    ttk.Separator(timeframe).pack(fill="x",pady=7)
+    ttk.Label(timeframe,text="Zeit und Bewegung",font=("Arial",10,"bold")).pack(anchor="w")
+    add_control(timeframe,"t","Zeit t / s",0.,total_time(),.01,3)
+    buttons=ttk.Frame(timeframe);buttons.pack(fill="x",pady=(6,4))
     play=ttk.Button(buttons,text="Start",command=lambda:toggle());play.pack(side="left",expand=True,fill="x",padx=(0,3))
     ttk.Button(buttons,text="Anfang",command=lambda:rewind()).pack(side="left",expand=True,fill="x")
-    ttk.Label(loopframe,text="Wiedergabegeschwindigkeit").pack(anchor="w")
-    ttk.Combobox(loopframe,textvariable=speed,values=("0,25","0,5","1,0","2,0"),state="readonly",width=10).pack(anchor="w")
+    ttk.Label(timeframe,text="Wiedergabegeschwindigkeit").pack(anchor="w")
+    ttk.Combobox(timeframe,textvariable=speed,values=("0,25","0,5","1,0","2,0"),state="readonly",width=10).pack(anchor="w")
     foot=ttk.Frame(panel)
     ttk.Separator(foot).pack(fill="x",pady=8)
     ttk.Button(foot,text="Zurücksetzen",command=lambda:reset()).pack(fill="x")
@@ -343,7 +398,7 @@ def launch():
             else:timer=root.after(50,tick)
             return
         t=p["t"]+dt
-        T=duration(p["v"],p["b"],p["w"])
+        T=total_time()
         set_time(t)
         if t>=T:stop()
         else:timer=root.after(50,tick)
@@ -356,17 +411,26 @@ def launch():
                 status.set("Keine Bewegung auf den Schienen: v = 0.");return
             if vp>0 and p["x_rod"]>=ROD_TRAVEL-1e-8:set_rod_pos(0.)
             elif vp<0 and p["x_rod"]<=1e-8:set_rod_pos(ROD_TRAVEL)
-        elif p["t"]>=duration(p["v"],p["b"],p["w"])-1e-8:set_time(0.)
+        elif p["t"]>=total_time()-1e-8:set_time(0.)
         playing=True;last=time.monotonic()
         (rod_play if mode.get()==ROD else play).configure(text="Pause");timer=root.after(50,tick)
+    def update_motion_ui():
+        accel_frame.pack_forget()
+        if p.get("accelerated",False):accel_frame.pack(fill="x",before=timeframe)
+        labels["v"].configure(text="Anfangsgeschw. v₀ / (cm/s)" if mode.get()==LOOP and p.get("accelerated",False) else PARAMS[2][1])
+    def motion_changed():
+        nonlocal updating
+        stop();p["accelerated"]=motion.get()!="Gleichförmig";update_motion_ui()
+        updating=True;controls["t"][1].configure(to=total_time());updating=False
+        set_time(0.)
     def mode_changed():
         stop();rodframe.pack_forget();loopframe.pack_forget();foot.pack_forget()
         (rodframe if mode.get()==ROD else loopframe).pack(fill="x")
-        foot.pack(fill="x");schedule()
+        foot.pack(fill="x");update_motion_ui();schedule()
     def reset():
         nonlocal updating
-        stop();p.update(DEFAULTS);updating=True
-        controls["t"][1].configure(to=duration(p["v"],p["b"],p["w"]))
+        stop();p.update(DEFAULTS);p["accelerated"]=False;motion.set("Gleichförmig");update_motion_ui();updating=True
+        controls["t"][1].configure(to=total_time())
         for key,(frame,scale,sv) in controls.items():
             digits=3 if key=="t" else 1 if key=="x_rod" else next(x[-1] for x in PARAMS if x[0]==key)
             scale.set(p[key]);sv.set(fmt(p[key],digits))
@@ -422,11 +486,43 @@ class ModelTests(unittest.TestCase):
                 r=loop(450,17,v,34,b,w,m)
                 flux=loop(450,17,v,34,b,w,t)["phi"]
                 np.testing.assert_allclose(r["U"]*np.diff(t),34*np.diff(flux),atol=1e-9)
+    def test_accelerated_loop(self):
+        for a in (20.,-20.):
+            r=loop(200,30,0,10,35,80,2.,a)
+            self.assertAlmostEqual(float(r["v"]),2*a)
+            self.assertAlmostEqual(float(r["A"]),840.)
+            self.assertAlmostEqual(float(r["U"]),240.)
+            T=duration(0,35,80,a)
+            self.assertAlmostEqual(T,math.sqrt(2*(35+80+24)/abs(a)))
+            self.assertAlmostEqual(float(loop(200,30,0,10,35,80,T,a)["A"]),0.)
+        # Opposed acceleration: reversal and return through the field.
+        r=loop(200,30,50,10,35,80,[1.,2.5,4.],-20.)
+        self.assertAlmostEqual(float(r["A"][0]),float(r["A"][2]))
+        self.assertAlmostEqual(float(r["U"][0]),-float(r["U"][2]))
+        self.assertAlmostEqual(float(r["U"][1]),0.)
+    def test_accelerated_integral(self):
+        for v,a in [(0,20),(0,-20),(30,15),(-30,-15),(70,-10),(-70,10),(50,-20),(-50,20),(10,-50)]:
+            for b,w in ((35.,80.),(80.,20.),(40.,40.)):
+                t=np.array(event_times(v,b,w,a));m=(t[:-1]+t[1:])/2
+                r=loop(450,17,v,34,b,w,m,a)
+                flux=loop(450,17,v,34,b,w,t,a)["phi"]
+                np.testing.assert_allclose(r["U"]*np.diff(t),34*np.diff(flux),atol=1e-8)
+    def test_progressive_trace(self):
+        for a in (0.,20.,-20.):
+            for t in (0.,.75,2.,duration(30,35,80,a)):
+                x,y,u=visible_trace(200,30,30,10,35,80,t,a)
+                self.assertAlmostEqual(x[0],0.)
+                self.assertAlmostEqual(x[-1],t)
+                self.assertTrue(np.all(x<=t+1e-10))
+                self.assertEqual(len(x),1 if t==0 else len(y))
+                r=loop(200,30,30,10,35,80,t,a)
+                self.assertAlmostEqual(y[-1],float(r["A"]))
+                self.assertAlmostEqual(u[-1],float(r["U"]))
     def test_graphs(self):
         from matplotlib.backends.backend_agg import FigureCanvasAgg
         f=Figure(figsize=(11,7));c=FigureCanvasAgg(f)
         for mode in (ROD,LOOP):
-            for p in (DEFAULTS.copy(),dict(DEFAULTS,B=0.,v=0.,d=5.),dict(DEFAULTS,B=-800.,v=-100.,b=80.,w=20.,d=60.,t=.5)):
+            for p in (DEFAULTS.copy(),dict(DEFAULTS,B=0.,v=0.,d=5.),dict(DEFAULTS,B=-800.,v=-100.,b=80.,w=20.,d=60.,t=.5),dict(DEFAULTS,accelerated=True,v=0.,a=20.,t=2.)):
                 for plot in (PLOTS if mode==ROD else (PLOTS[0],)):
                     draw(f,p,mode,plot);c.draw()
 
