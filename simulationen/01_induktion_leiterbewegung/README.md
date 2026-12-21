@@ -20,6 +20,8 @@ Python 3 und tkinter erforderlich (unter Windows normalerweise in Python enthalt
 - A ist der obere Kontakt, B der untere; U_ind = φ_A − φ_B.
 - Vorzeichen, Ladungstrennung, Lorentzkraft und elektrische Kraft auf Elektronen im Gleichgewicht untersuchen.
 - Abhängigkeit von v, B, d und α wählen.
+- Start/Pause und Anfang: Leiterstab bewegt sich zwischen 0 und 60 cm auf ruhenden Metallschienen. Geschwindigkeit und Richtung folgen der Querkomponente v sin α; bei v = 0 oder paralleler Bewegung ist die Position in der Ansicht unverändert.
+- Position per Schieberegler bzw. Zahleneingabe einstellen. Am Ende der Messstrecke oder bei Pause wird die Darstellung angehalten (die eingestellte Geschwindigkeit bleibt als Modellparameter erhalten).
 
 ### Bewegte Leiterschleife
 - Windungszahl, Schleifenlänge und -breite, Feldbreite, Flussdichte und Geschwindigkeit variieren.
@@ -31,4 +33,4 @@ Python 3 und tkinter erforderlich (unter Windows normalerweise in Python enthalt
 
 ## Status
 
-7 automatisierte Testgruppen (Formeln, Einheiten, Vorzeichen, Flächenüberdeckung, Stillstand, Flussintegral und Diagramm-Rendering) bestanden. Interaktiver Tk-Praxistest auf Nutzer-PC offen. HTML folgt nach Freigabe.
+8 automatisierte Testgruppen (Formeln, Einheiten, Vorzeichen, Leiterbewegung, Flächenüberdeckung, Stillstand, Flussintegral und Diagramm-Rendering) bestanden. Interaktiver Tk-Praxistest auf Nutzer-PC offen. HTML folgt nach Freigabe.

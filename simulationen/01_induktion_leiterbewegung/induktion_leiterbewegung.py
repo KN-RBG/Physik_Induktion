@@ -18,7 +18,8 @@ INK="#253946"; BLUE="#246da3"; GREEN="#21815e"; RED="#ba3b42"; ORANGE="#b97536"
 PURPLE="#805ca4"; LIGHT="#e9f2f7"
 ROD="Bewegter Leiter"; LOOP="Bewegte Leiterschleife"
 GAP=12.0
-DEFAULTS=dict(B=200.,d=30.,v=30.,alpha=90.,n=10.,b=35.,w=80.,t=1.0)
+ROD_TRAVEL=60.0  # cm; displayed span of the ideal measuring rails
+DEFAULTS=dict(B=200.,d=30.,v=30.,alpha=90.,n=10.,b=35.,w=80.,t=1.0,x_rod=0.)
 PARAMS=[
  ("B","Flussdichte B / mT",-800.,800.,5.,0),
  ("d","Leiterlänge d / cm",5.,60.,1.,1),
@@ -47,6 +48,11 @@ def rod(B,d,v,alpha):
     # alpha is measured from the selected direction of B; v sign sets transverse direction.
     a=np.sin(np.deg2rad(alpha)); vp=np.where(np.abs(a)<1e-14,0.,np.asarray(v)*a)
     return dict(vp=vp,E=np.asarray(B)*vp*1e-5,U=np.asarray(B)*np.asarray(d)*vp*1e-4)
+
+def rod_position(x,v,alpha,dt):
+    # Motion in projection on the stationary rails; dt is simulated time.
+    vp=float(rod(0,1,v,alpha)["vp"])
+    return min(ROD_TRAVEL,max(0.,x+vp*dt))
 
 def duration(v,b,w):
     return (w+b+2*GAP)/abs(v) if abs(v)>1e-12 else 10.
@@ -100,33 +106,34 @@ def graph(ax,x,y,xlab,ylab,heading,color):
 def rod_diagram(ax,p,r):
     ax.set(xlim=(0,12),ylim=(0,8),aspect="equal");ax.axis("off");title(ax,"Leiter im homogenen Magnetfeld")
     field(ax,.65,7.45,1.15,7.15,p["B"],5,6)
-    # Length drawn to scale within field, but charge signs not to scale.
+    # Stationary parallel rails; the metal rod slides with two ideal contacts.
     y0=4.15-max(.8,min(2.35,.055*p["d"])); y1=4.15+max(.8,min(2.35,.055*p["d"]))
-    ax.plot([5.9,5.9],[y0,y1],color=INK,lw=13,solid_capstyle="round",zorder=3)
-    ax.plot([5.9,5.9],[y0,y1],color="#b4c0c6",lw=8,solid_capstyle="round",zorder=4)
+    x=2.25+4.65*p.get("x_rod",0.)/ROD_TRAVEL
+    for y in (y0,y1):
+        ax.plot([.95,8.35],[y,y],color=INK,lw=2.5,zorder=3)
+    ax.plot([8.35,8.35],[y1,4.15+.35],color=INK,lw=1.5,zorder=3)
+    ax.plot([8.35,8.35],[y0,4.15-.35],color=INK,lw=1.5,zorder=3)
+    ax.plot([x,x],[y0,y1],color=INK,lw=13,solid_capstyle="round",zorder=4)
+    ax.plot([x,x],[y0,y1],color="#b4c0c6",lw=8,solid_capstyle="round",zorder=5)
     vp=float(r["vp"]); U=float(r["U"])
-    # Avoid overlap on short rods: terminal labels outside end positions.
     for y,lab,sign in [(y1,"A",1),(y0,"B",-1)]:
-        ax.plot(5.9,y,"o",ms=5,color=INK,zorder=5)
-        ax.text(5.6,y+(0.23 if sign>0 else -.23),lab,ha="right",va="center",fontsize=10,color=INK,zorder=6)
+        ax.plot(x,y,"o",ms=5,color=INK,zorder=6)
+        ax.text(x-.30,y+(0.23 if sign>0 else -.23),lab,ha="right",va="center",fontsize=10,color=INK,zorder=7)
         if abs(U)>1e-12:
             charge="+" if U*sign>0 else "−"
-            ax.text(6.23,y,charge,ha="left",va="center",fontsize=16,fontweight="bold",color=RED if charge=="+" else BLUE,zorder=7,bbox=dict(fc="white",ec="none",pad=1))
-    # voltmeter wires outside the field region of rod (schematic ideal stationary measurement)
-    ax.plot([5.9,8.35,8.35],[y1,y1,4.15+.35],color=INK,lw=1.5,zorder=3)
-    ax.plot([5.9,8.35,8.35],[y0,y0,4.15-.35],color=INK,lw=1.5,zorder=3)
+            ax.text(x+.27,y+(0.27 if sign>0 else -.27),charge,ha="left",va="center",fontsize=16,fontweight="bold",color=RED if charge=="+" else BLUE,zorder=8,bbox=dict(fc="white",ec="none",pad=1))
     ax.add_patch(Circle((8.35,4.15),.35,fc="white",ec=INK,lw=1.5,zorder=4));ax.text(8.35,4.15,"V",ha="center",va="center",color=INK,zorder=5)
     ax.text(8.8,4.15,r"$U_{\mathrm{ind}}$",va="center",fontsize=11,color=INK,bbox=dict(fc="white",ec="none",pad=1))
     if abs(vp)>1e-10:
-        s=np.sign(vp);arrow(ax,(3.2,6.65),(3.2+1.6*s,6.65),GREEN)
-        ax.text(3.2+.8*s,6.92,r"$v_\perp$",ha="center",color=GREEN,fontsize=11)
-    else:ax.text(3.3,6.65,r"$v_\perp=0$",color=GREEN,ha="center",bbox=dict(fc="white",ec="none",pad=1))
+        s=np.sign(vp);arrow(ax,(x,6.83),(x+1.25*s,6.83),GREEN)
+        ax.text(x+.625*s,7.16,r"$v_\perp$",ha="center",color=GREEN,fontsize=11)
+    else:ax.text(x,7.05,r"$v_\perp=0$",color=GREEN,ha="center",bbox=dict(fc="white",ec="none",pad=1))
     if abs(U)>1e-12:
-        s=np.sign(U);arrow(ax,(4.55,4.15),(4.55,4.15-1.10*s),RED)
-        arrow(ax,(3.25,4.15),(3.25,4.15+1.10*s),ORANGE)
-        ax.text(4.55,4.15-1.25*s,r"$\vec F_L$",color=RED,ha="center",va="top" if s>0 else "bottom",bbox=dict(fc="white",ec="none",pad=1))
-        ax.text(3.25,4.15+1.25*s,r"$\vec F_{\mathrm{el}}$",color=ORANGE,ha="center",va="bottom" if s>0 else "top",bbox=dict(fc="white",ec="none",pad=1))
-        ax.text(3.9,4.15,"e⁻",ha="center",va="center",color=INK,bbox=dict(fc="white",ec="none",pad=1))
+        s=np.sign(U);arrow(ax,(x-.65,4.15),(x-.65,4.15-1.10*s),RED)
+        arrow(ax,(x-1.65,4.15),(x-1.65,4.15+1.10*s),ORANGE)
+        ax.text(x-.65,4.15-1.25*s,r"$\vec F_L$",color=RED,ha="center",va="top" if s>0 else "bottom",bbox=dict(fc="white",ec="none",pad=1))
+        ax.text(x-1.65,4.15+1.25*s,r"$\vec F_{\mathrm{el}}$",color=ORANGE,ha="center",va="bottom" if s>0 else "top",bbox=dict(fc="white",ec="none",pad=1))
+        ax.text(x-1.15,4.15,"e⁻",ha="center",va="center",color=INK,bbox=dict(fc="white",ec="none",pad=1))
     ax.text(.65,.78,"B > 0: in die Ebene (×)    ·    B < 0: aus der Ebene (·)",fontsize=9,color=INK)
     ax.text(.65,.32,"Elektronenkräfte im Gleichgewicht; ruhende Messleitungen mit Gleitkontakten.",fontsize=8.5,color="#647784")
 
@@ -240,11 +247,19 @@ def launch():
         updating=True
         controls["t"][1].set(p["t"]);controls["t"][2].set(fmt(p["t"],3))
         updating=False;schedule()
+    def set_rod_pos(x):
+        nonlocal updating
+        p["x_rod"]=min(ROD_TRAVEL,max(0.,float(x)))
+        updating=True
+        controls["x_rod"][1].set(p["x_rod"]);controls["x_rod"][2].set(fmt(p["x_rod"],1))
+        updating=False;schedule()
     def change(key,value,from_scale=False):
         nonlocal updating
         if updating:return
         if key=="t":
             set_time(value);return
+        if key=="x_rod":
+            set_rod_pos(value);return
         oldT=duration(p["v"],p["b"],p["w"])
         lo,hi,step,digits=next((x[2:] for x in PARAMS if x[0]==key))
         value=float(value)
@@ -283,6 +298,14 @@ def launch():
     ttk.Label(rodframe,text="Abhängigkeitsdiagramm",font=("Arial",10,"bold")).pack(anchor="w",pady=(8,3))
     combo=ttk.Combobox(rodframe,textvariable=plot,values=PLOTS,state="readonly");combo.pack(fill="x")
     combo.bind("<<ComboboxSelected>>",lambda e:schedule())
+    ttk.Separator(rodframe).pack(fill="x",pady=7)
+    ttk.Label(rodframe,text="Bewegung des Leiterstabs",font=("Arial",10,"bold")).pack(anchor="w")
+    add_control(rodframe,"x_rod","Position x / cm",0.,ROD_TRAVEL,.1,1)
+    rod_buttons=ttk.Frame(rodframe);rod_buttons.pack(fill="x",pady=(6,4))
+    rod_play=ttk.Button(rod_buttons,text="Start",command=lambda:toggle());rod_play.pack(side="left",expand=True,fill="x",padx=(0,3))
+    ttk.Button(rod_buttons,text="Anfang",command=lambda:rewind()).pack(side="left",expand=True,fill="x")
+    ttk.Label(rodframe,text="Wiedergabegeschwindigkeit").pack(anchor="w")
+    ttk.Combobox(rodframe,textvariable=speed,values=("0,25","0,5","1,0","2,0"),state="readonly",width=10).pack(anchor="w")
     loopframe=ttk.Frame(panel)
     for args in PARAMS[4:]:add_control(loopframe,*args)
     ttk.Separator(loopframe).pack(fill="x",pady=7)
@@ -299,14 +322,28 @@ def launch():
     ttk.Label(foot,textvariable=status,wraplength=260,foreground="#647784").pack(anchor="w",pady=8)
     def stop():
         nonlocal playing,timer
-        playing=False;play.configure(text="Start")
+        playing=False;play.configure(text="Start");rod_play.configure(text="Start")
         if timer is not None:root.after_cancel(timer);timer=None
-    def rewind():stop();set_time(0.)
+    def rewind():
+        stop()
+        if mode.get()==ROD:
+            set_rod_pos(ROD_TRAVEL if p["v"]<0 else 0.)
+        else:set_time(0.)
     def tick():
         nonlocal last,timer
         timer=None
         if not playing:return
-        now=time.monotonic();t=p["t"]+(now-last)*float(speed.get().replace(",","."));last=now
+        now=time.monotonic();dt=(now-last)*float(speed.get().replace(",","."));last=now
+        if mode.get()==ROD:
+            vp=float(rod(p["B"],p["d"],p["v"],p["alpha"])["vp"])
+            # Parallel motion has no visible transverse displacement.
+            if abs(vp)<1e-10:stop();return
+            x=rod_position(p["x_rod"],p["v"],p["alpha"],dt)
+            set_rod_pos(x)
+            if (vp>0 and x>=ROD_TRAVEL) or (vp<0 and x<=0.):stop()
+            else:timer=root.after(50,tick)
+            return
+        t=p["t"]+dt
         T=duration(p["v"],p["b"],p["w"])
         set_time(t)
         if t>=T:stop()
@@ -314,8 +351,15 @@ def launch():
     def toggle():
         nonlocal playing,last,timer
         if playing:stop();return
-        if p["t"]>=duration(p["v"],p["b"],p["w"])-1e-8:set_time(0.)
-        playing=True;last=time.monotonic();play.configure(text="Pause");timer=root.after(50,tick)
+        if mode.get()==ROD:
+            vp=float(rod(p["B"],p["d"],p["v"],p["alpha"])["vp"])
+            if abs(vp)<1e-10:
+                status.set("Keine Bewegung auf den Schienen: v⊥ = 0.");return
+            if vp>0 and p["x_rod"]>=ROD_TRAVEL-1e-8:set_rod_pos(0.)
+            elif vp<0 and p["x_rod"]<=1e-8:set_rod_pos(ROD_TRAVEL)
+        elif p["t"]>=duration(p["v"],p["b"],p["w"])-1e-8:set_time(0.)
+        playing=True;last=time.monotonic()
+        (rod_play if mode.get()==ROD else play).configure(text="Pause");timer=root.after(50,tick)
     def mode_changed():
         stop();rodframe.pack_forget();loopframe.pack_forget();foot.pack_forget()
         (rodframe if mode.get()==ROD else loopframe).pack(fill="x")
@@ -325,7 +369,7 @@ def launch():
         stop();p.update(DEFAULTS);updating=True
         controls["t"][1].configure(to=duration(p["v"],p["b"],p["w"]))
         for key,(frame,scale,sv) in controls.items():
-            digits=3 if key=="t" else next(x[-1] for x in PARAMS if x[0]==key)
+            digits=3 if key=="t" else 1 if key=="x_rod" else next(x[-1] for x in PARAMS if x[0]==key)
             scale.set(p[key]);sv.set(fmt(p[key],digits))
         updating=False;plot.set(PLOTS[0]);speed.set("1,0");schedule()
     def press(e):
@@ -351,6 +395,14 @@ class ModelTests(unittest.TestCase):
         self.assertAlmostEqual(float(rod(-200,30,30,90)["U"]),-18.)
         self.assertAlmostEqual(float(rod(200,30,-30,90)["U"]),-18.)
         self.assertAlmostEqual(float(rod(200,30,30,30)["U"]),9.)
+    def test_rod_motion(self):
+        self.assertAlmostEqual(rod_position(0,30,90,1),30)
+        self.assertAlmostEqual(rod_position(0,30,30,1),15)
+        self.assertAlmostEqual(rod_position(30,-30,90,.5),15)
+        self.assertAlmostEqual(rod_position(20,30,0,1),20)
+        self.assertAlmostEqual(rod_position(20,0,90,1),20)
+        self.assertAlmostEqual(rod_position(55,30,90,1),60)
+        self.assertAlmostEqual(rod_position(5,-30,90,1),0)
     def test_loop_phases(self):
         for v in (30.,-30.):
             r=loop(200,30,v,10,35,80,np.array([0.,1.,2.,3.5,5.]))
