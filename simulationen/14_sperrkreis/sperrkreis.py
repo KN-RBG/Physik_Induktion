@@ -13,7 +13,7 @@ from matplotlib.ticker import FuncFormatter, MaxNLocator
 
 BLUE="#246da3"; RED="#ba3b42"; GREEN="#21815e"; ORANGE="#b97536"
 INK="#253946"; GREY="#7a8791"; PURPLE="#805ca4"
-REAL="Lampenversuch (real)"; IDEAL="Idealer Sperrkreis"
+REAL="Lampenversuch (real)"; IDEAL="Idealer Lampenversuch"
 DEFAULT=dict(U=6.,f=200.,R1=30.,RB=10.,RL=5.,C=5.,L=44.,N=2.,t=0.)
 PARAMS=[
  ("U","Û","V","Scheitelspannung der Quelle",0.,24.,.1,2),
@@ -64,29 +64,44 @@ def line(ax,a,b,c=INK,lw=2,**kw):ax.plot([a[0],b[0]],[a[1],b[1]],color=c,lw=lw,s
 def arrow(ax,a,b,c=INK,lw=2,**kw):
     if math.hypot(b[0]-a[0],b[1]-a[1])<1e-10:return
     ax.add_patch(FancyArrowPatch(a,b,arrowstyle="-|>",mutation_scale=12,color=c,lw=lw,**kw))
-def lamp(ax,x,y,power,ref,label,ideal_indicator=False):
-    frac=math.sqrt(min(1.,max(0.,power/ref))) if ref>0 else 0
-    if ideal_indicator:
-        ax.add_patch(Circle((x,y),.32,fc="white",ec=INK,lw=1.6));ax.text(x,y,"A",ha="center",va="center",color=INK,fontsize=10)
-        ax.text(x,y+.43,label,ha="center",va="bottom",fontsize=9,color=GREY)
+def lamp_signals(p,m,ideal):
+    # Real: mean lamp power. Ideal: virtual, lossless current indicators.
+    # Common reference stays constant when only the frequency changes.
+    sweep=frequency_model(p,np.geomspace(10.,2000.,500),ideal)
+    keys=("it","ic","il") if ideal else ("P1","P2","P3")
+    signal=[float(m[k])**2 if ideal else float(m[k]) for k in keys]
+    ref=max(float(np.max(sweep[k]))**2 if ideal else float(np.max(sweep[k])) for k in keys)
+    return signal,ref
+
+def lamp(ax,x,y,power,ref,label):
+    frac=min(1.,max(0.,power/ref))**.35 if ref>0 else 0.
+    if frac>1e-5:
+        for radius,alpha in ((.53,.18),(.45,.44),(.38,.72)):
+            ax.add_patch(Circle((x,y),radius,fc="#ffc52c",ec="none",alpha=alpha*frac,zorder=1))
+        for angle in np.linspace(np.pi/4,2*np.pi+np.pi/4,4,endpoint=False):
+            u,v=np.cos(angle),np.sin(angle)
+            line(ax,(x+.43*u,y+.43*v),(x+(.43+.12*frac)*u,y+(.43+.12*frac)*v),
+                 "#e7a400",1.3,alpha=frac,zorder=2)
+        mix=min(1.,frac*1.65)
+        shade=tuple(a+(b-a)*mix for a,b in zip((.35,.39,.42),(1.,.79,.08)))
+        cross=INK
     else:
-        ax.add_patch(Circle((x,y),.48,fc="#f6ce70",ec="none",alpha=.32*frac,zorder=1))
-        shade=(1-.05*frac,1-.23*frac,1-.73*frac)
-        ax.add_patch(Circle((x,y),.32,fc=shade,ec=INK,lw=1.6,zorder=2))
-        line(ax,(x-.21,y-.21),(x+.21,y+.21),lw=1.5,zorder=3);line(ax,(x-.21,y+.21),(x+.21,y-.21),lw=1.5,zorder=3)
-        ax.text(x,y+.43,label,ha="center",va="bottom",fontsize=10,color=INK)
+        shade="#626b73";cross="#e1e6e9"
+        ax.text(x,y-.39,"aus",ha="center",va="top",fontsize=8,color=GREY)
+    ax.add_patch(Circle((x,y),.32,fc=shade,ec=INK,lw=1.6,zorder=3))
+    line(ax,(x-.21,y-.21),(x+.21,y+.21),cross,1.5,zorder=4)
+    line(ax,(x-.21,y+.21),(x+.21,y-.21),cross,1.5,zorder=4)
+    ax.text(x,y+.43,label,ha="center",va="bottom",fontsize=10,color=INK)
 def circuit(ax,p,m,ideal):
     title(ax,"Sperrkreis");ax.set(xlim=(0,8.2),ylim=(0,4.7),aspect="equal");ax.axis("off")
     left,bus1,bus2,right=.62,2.65,7.15,7.85;yt,yb,ret=3.65,1.98,.54;mid=(yt+yb)/2
-    # Common reference independent of the selected frequency.
-    sweep=frequency_model(p,np.geomspace(10.,2000.,500),ideal)
-    pmax=max(float(np.max(sweep[key])) for key in ("P1","P2","P3"))
+    signals,pmax=lamp_signals(p,m,ideal)
     # Common supply lead, lamp 1 and two separate horizontal branches.
-    line(ax,(left,mid),(1.05,mid));line(ax,(1.69,mid),(bus1,mid));lamp(ax,1.37,mid,m["P1"],pmax,r"$\mathrm{L}_1$")
+    line(ax,(left,mid),(1.05,mid));line(ax,(1.69,mid),(bus1,mid));lamp(ax,1.37,mid,signals[0],pmax,r"$\mathrm{L}_1$")
     line(ax,(bus1,yb),(bus1,yt));line(ax,(bus2,yb),(bus2,yt))
-    for yy,key,label in [(yt,"P2",r"$\mathrm{L}_2$"),(yb,"P3",r"$\mathrm{L}_3$")]:
+    for yy,index,label in [(yt,1,r"$\mathrm{L}_2$"),(yb,2,r"$\mathrm{L}_3$")]:
         line(ax,(bus1,yy),(3.48,yy));line(ax,(4.12,yy),(4.85,yy))
-        lamp(ax,3.8,yy,m[key],pmax,label if not ideal else ("C-Zweig" if key=="P2" else "L-Zweig"),ideal)
+        lamp(ax,3.8,yy,signals[index],pmax,label)
     # Capacitor and coil in their respective branches, no crossing wires.
     cc=5.43
     line(ax,(4.85,yt),(cc-.13,yt));line(ax,(cc-.13,yt-.39),(cc-.13,yt+.39),lw=2.2);line(ax,(cc+.13,yt-.39),(cc+.13,yt+.39),lw=2.2);line(ax,(cc+.13,yt),(bus2,yt))
@@ -100,7 +115,7 @@ def circuit(ax,p,m,ideal):
     sx=4.2;line(ax,(left,ret),(sx-.34,ret));line(ax,(sx+.34,ret),(right,ret))
     ax.add_patch(Circle((sx,ret),.34,ec=INK,fc="white",lw=1.7))
     q=np.linspace(-np.pi,np.pi,60);ax.plot(sx+.072*q,ret+.12*np.sin(q),color=BLUE,lw=1.5)
-    ax.text(sx+.52,ret-.16,r"$U(t)$",color=BLUE,fontsize=9,va="center")
+    ax.text(sx+.57,ret-.34,r"$U(t)$",color=BLUE,fontsize=9,va="center")
     for x,y in [(bus1,mid),(bus2,mid)]:ax.plot(x,y,"o",color=INK,ms=4)
     for x,y,i,col,lab in [(2.17,mid,m["I"],RED,r"$I$"),(6.6,yt,m["IC"],ORANGE,r"$I_\mathrm{C}$"),(6.6,yb,m["IL"],PURPLE,r"$I_\mathrm{L}$")]:
         if abs(i)>1e-10:
@@ -140,7 +155,7 @@ def rows(ax,p,m,ideal,show,fs):
     if show:
         ax.text(.01,.12,r"$\vec I=\vec I_\mathrm{C}+\vec I_\mathrm{L}$",fontsize=11,color=INK,va="center")
         ax.text(.01,.005,r"$f_0=\dfrac{1}{2\pi\,\sqrt{L\,C}}$",fontsize=11,color=BLUE,va="center")
-    elif ideal:ax.text(.01,.22,"Zweiglampen durch ideale Stromanzeigen ersetzt.",fontsize=9,color=GREY,va="center")
+    elif ideal:ax.text(.01,.22,"Ideale Leuchtanzeigen ohne Zweigverluste.",fontsize=9,color=GREY,va="center")
     else:ax.text(.01,.07,"Helligkeit schematisch aus mittlerer Lampenleistung.",fontsize=9,color=GREY,va="center")
 def axes_style(ax):
     ax.grid(color="#dce3e8",lw=.7);ax.axhline(0,color="#adbcc5",lw=.8);ax.spines[["top","right"]].set_visible(False)
@@ -190,7 +205,7 @@ def draw(fig,p,ideal=False,show=False,wide=False):
     rg=gs[1].subgridspec(3,1,hspace=.59);a=fig.add_subplot(rg[0]);timeplot(a,p,m,ideal)
     z=fig.add_subplot(rg[1]);i=fig.add_subplot(rg[2]);frequencyplots(z,i,p,m,ideal,show,wide,fs)
     fig.text(.035,.973,"LC-Parallelschaltung mit Vorwiderstand",fontsize=12,color=INK,fontweight="bold")
-    fig.text(.035,.015,"Stationärer Wechselstrom; gemeinsame Helligkeitsskala für 10–2000 Hz (schematisch, ohne Lampenkennlinie).",fontsize=9,color=GREY)
+    fig.text(.035,.015,("Idealversuch: Lampen als Stromanzeigen; Zweiglampen ohne Energieverlust." if ideal else "Stationärer Wechselstrom; gemeinsame Helligkeitsskala für 10–2000 Hz (schematisch, ohne Lampenkennlinie)."),fontsize=9,color=GREY)
     return a,z,i
 
 def launch():
@@ -289,7 +304,10 @@ def launch():
         stop();p.update(DEFAULT);mode.set(REAL);show.set(False);wide.set(False);speed.set("1,0");sync(controls);schedule()
     section("Schaltungsmodell")
     combo=ttk.Combobox(panel,textvariable=mode,values=(REAL,IDEAL),state="readonly");combo.pack(fill="x")
-    combo.bind("<<ComboboxSelected>>",lambda e:reset_time())
+    def change_mode(e=None):
+        if mode.get()==IDEAL:change("f",resonance(p))
+        reset_time()
+    combo.bind("<<ComboboxSelected>>",change_mode)
     section("Messung und Wiedergabe")
     buttons=ttk.Frame(panel);buttons.pack(fill="x")
     play=ttk.Button(buttons,text="Start",command=toggle);play.pack(side="left",fill="x",expand=True)
@@ -333,6 +351,9 @@ class Tests(unittest.TestCase):
         self.assertAlmostEqual(m["ic"],m["il"]);self.assertGreater(m["ic"],0);self.assertAlmostEqual(abs(m["Up"]),p["U"])
         self.assertAlmostEqual(abs(m["Ic"]+m["Il"]),0)
         self.assertAlmostEqual(m["P1"],0);self.assertAlmostEqual(m["P2"],0)
+        signals,ref=lamp_signals(p,m,True)
+        self.assertEqual(signals[0],0);self.assertGreater(signals[1],0)
+        self.assertAlmostEqual(signals[1],signals[2]);self.assertGreater(ref,0)
     def test_real(self):
         p=DEFAULT.copy();fs=stop_frequency(p,False);self.assertIsNotNone(fs)
         z=frequency_model(p,fs,False);self.assertGreater(z["Z"],frequency_model(p,fs*.8,False)["Z"])
