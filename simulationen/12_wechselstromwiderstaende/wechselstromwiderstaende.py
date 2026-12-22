@@ -123,7 +123,9 @@ def timeplot(ax,p,m,kind,real):
     # Display on dual scales; both curves share the time axis and zero line.
     ax2=ax.twinx();um=max(p["U"],.1);im=max(m["ihat"]*1000,1.)
     ax.set(xlim=(0,end*1000),ylim=(-1.23*um,1.23*um),xlabel=r"$t$ / ms",ylabel=r"$U$ / V")
-    ax2.set(ylim=(-1.23*im,1.23*im),ylabel=r"$I$ / mA")
+    # Give current and voltage visibly different plotted amplitudes. Both axes
+    # remain centred on zero; physical values and phase are unchanged.
+    ax2.set(ylim=(-1.85*im,1.85*im),ylabel=r"$I$ / mA")
     ax.yaxis.label.set_color(BLUE);ax2.yaxis.label.set_color(RED);ax.tick_params(axis="y",colors=BLUE);ax2.tick_params(axis="y",colors=RED)
     for a in (ax,ax2):
         a.spines["top"].set_visible(False);a.tick_params(labelsize=9);a.yaxis.set_major_locator(MaxNLocator(5))
