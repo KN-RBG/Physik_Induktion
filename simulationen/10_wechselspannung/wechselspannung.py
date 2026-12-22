@@ -67,7 +67,7 @@ def rotor(ax,p,r,projection,velocity):
         ax.plot([xp,xp],[min(y0,y1),max(y0,y1)],c=GREEN,lw=4,solid_capstyle="round",zorder=3)
         if abs(y0-y1)<1e-5:ax.plot(xp,0,"o",c=GREEN,ms=5)
         txt(ax,xp+.18,(y0+y1)/2,r"$A_\perp$",GREEN,va="center",ha="left")
-        txt(ax,2.62,-1.84,r"$A_\perp=A\cos\alpha$",GREEN,ha="center")
+        txt(ax,2.62,-1.84,r"$A_\perp=A\,\cos\,\alpha$",GREEN,ha="center")
     if velocity:
         for pos in (plus,minus):
             v=np.array([-pos[1],pos[0]])/rr*.65;end=pos+v;corner=pos+np.array([v[0],0])
@@ -95,7 +95,7 @@ def phasor(ax,p,r):
     for val,lab in [(1,r"$+\hat U$"),(0,"0"),(-1,r"$-\hat U$")]:
         ax.plot([1.67,1.77],[val,val],color=GREY,lw=.8);txt(ax,1.83,val,lab,GREY,va="center")
     txt(ax,1.72,1.38,r"$U(t)$",BLUE,ha="center")
-    txt(ax,-1.48,-1.42,r"$U=\hat U\sin\alpha$",BLUE)
+    txt(ax,-1.48,-1.42,r"$U=\hat U\,\sin\,\alpha$",BLUE)
 def sketch(ax,p,r):
     # Oblique parallel projection of the rectangular rotor. Field along x;
     # depth axis is the rotation axis (z), not part of the cross-section.
@@ -113,7 +113,7 @@ def sketch(ax,p,r):
     v1,v2=proj(-1.65*z),proj(1.65*z);ax.plot([v1[0],v2[0]],[v1[1],v2[1]],c=INK,ls="--",lw=1.3,zorder=5)
     n=proj(np.array([math.cos(a),math.sin(a),0.]))*.79;arrow(ax,(0,0),n,PURPLE,1.8,11,zorder=7)
     txt(ax,2.2,1.24,r"$\vec B$" if p["B"] else r"$B=0$",BLUE,ha="center")
-    txt(ax,-2.55,-1.52,r"$A=2rd$; Drehachse gestrichelt",GREY,ha="left")
+    txt(ax,-2.55,-1.52,r"$A=2\,r\,d$; Drehachse gestrichelt",GREY,ha="left")
 def plot_axes(ax,p,r,t,angle,flux,show_hat):
     end=p["cycles"]/p["f"];ts=np.linspace(0,t,max(2,int(1000*t/end)+2));data=model(p,ts)
     scale=2*math.pi*p["f"] if angle else 1;xx=ts*scale;pos=t*scale;maximum=end*scale
@@ -147,7 +147,7 @@ def draw(fig,p,projection=True,velocity=False,flux=False,angle=False,show_hat=Tr
     g=fig.add_gridspec(2 if not flux else 3,3,left=.075,right=.975,bottom=.115,top=.89,wspace=.24,hspace=.65 if flux else .28,height_ratios=[1.05,1] if not flux else [1.32,.82,.82])
     fig.text(.075,.973,r"$\alpha$ = "+num(float(r["alpha"]))+" rad ("+num(math.degrees(float(r["alpha"])),1)+"°)    |    "+r"$\hat U$ = "+num(r["Uhat"])+" V    |    "+r"$U_{\mathrm{ind}}$ = "+num(float(r["U"]))+" V    |    "+r"$T$ = "+num(r["T"])+" s",fontsize=12,color=INK,va="center")
     fig.text(.075,.943,r"$A_\perp$ = "+num(float(r["Ap"])*1e4)+" cm²    |    "+r"$\Phi$ = "+num(float(r["phi"])*1000)+" mWb    |    "+r"$v_\perp$ = "+num(float(r["vperp"]))+" m/s",fontsize=10,color=GREY,va="center")
-    fig.text(.5,.025,r"$U_{\mathrm{ind}}(t)=nBA\omega\sin(\omega t)=2nBdv\sin\alpha$"+"     |     "+r"$\omega=2\pi f,\quad \alpha=\omega t$",ha="center",fontsize=11,color=BLUE)
+    fig.text(.5,.025,r"$U_{\mathrm{ind}}(t)=n\,B\,A\,\omega\,\sin(\omega\,t)=2\,n\,B\,d\,v\,\sin\,\alpha$"+"     |     "+r"$\omega=2\,\pi\,f,\quad \alpha=\omega\,t$",ha="center",fontsize=11,color=BLUE)
     rotor(fig.add_subplot(g[0,0]),p,r,projection,velocity)
     sketch(fig.add_subplot(g[0,1]),p,r)
     phasor(fig.add_subplot(g[0,2]),p,r)
@@ -179,7 +179,7 @@ def launch():
         nonlocal pending,axes
         pending=None;axes=draw(fig,p,project.get(),vel.get(),flux.get(),angle.get(),hat.get());canvas.draw_idle()
         r=model(p,p["t"]);a=float(r["alpha"]);values.set("α = "+num(a)+" rad = "+num(math.degrees(a),1)+"°\nT = "+num(r["T"])+" s   |   ω = "+num(r["omega"])+" rad/s\nA = "+num(r["A"]*1e4)+" cm²   |   A⊥ = "+num(float(r["Ap"])*1e4)+" cm²\nΦ = "+num(float(r["phi"])*1000)+" mWb\nv = "+num(r["v"])+" m/s   |   v⊥ = "+num(float(r["vperp"]))+" m/s\nÛ = "+num(r["Uhat"])+" V   |   Uᵢₙd = "+num(float(r["U"]))+" V")
-        formula.set("Uᵢₙd = n B A ω sin α\n= 2 n B d v sin α\nα = ωt   |   ω = 2πf")
+        formula.set("Uᵢₙd = n B A ω sin α\n= 2 n B d v sin α\nα = ω t   |   ω = 2 π f")
     def schedule():
         nonlocal pending
         if pending is None:pending=root.after(25,refresh)
