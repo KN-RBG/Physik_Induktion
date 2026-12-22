@@ -11,7 +11,7 @@ Abgestimmt auf Unterrichtsskript Kapitel 3, Kursstufe JG1/JG2.
 | 05 | Lenz’sche Regel | Python freigegeben, HTML verfügbar; HTML-Praxistest offen |
 | 06 | Wirbelstrombremse und Waltenhofen’sches Pendel | Python freigegeben, HTML verfügbar; HTML-Praxistest offen |
 | 07 | Selbstinduktion beim Ein- und Ausschalten | Python freigegeben, HTML verfügbar; HTML-Praxistest offen |
-| 08 | Induktivität einer Spule | geplant |
+| 08 | Induktivität einer Spule | Python implementiert; Praxistest offen |
 | 09 | Energie des Magnetfeldes | geplant |
 | 10 | Erzeugung sinusförmiger Wechselspannung | geplant |
 | 11 | Effektivwerte bei Wechselstrom | geplant |
