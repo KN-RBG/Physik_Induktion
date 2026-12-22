@@ -148,7 +148,6 @@ def draw(fig,p,mode,show_tangent=False,show_volt=True):
         if mode==BOTH and abs(ttan-p["ts"])<1e-10:phase+=" (rechtsseitig)"
         a.text(.0,-.20,r"$t_\mathrm{T}$ = "+f(ttan)+" s,  "+r"$I_\mathrm{Sp}(t_\mathrm{T})$ = "+f(y)+" mA,  "+r"$\mathrm{d}I_\mathrm{Sp}/\mathrm{d}t$ = "+f(slope)+" mA/s",
                transform=a.transAxes,color=PURPLE,fontsize=9,va="top")
-        a.text(.0,-.27,phase,transform=a.transAxes,color=PURPLE,fontsize=8,va="top")
         # choose a one-sided triangle with constrained vertical rise and duration
         lo,hi=a.get_ylim();dt=min(.25*p["T"],.65*(hi-lo)/max(abs(slope),1e-15))
         phase_lo=p["ts"] if mode==BOTH and not rt["on"] else 0.
@@ -165,8 +164,14 @@ def draw(fig,p,mode,show_tangent=False,show_volt=True):
             xx=ttan+sign*dt;yy=y+slope*sign*dt
             a.plot([ttan,xx],[y,yy],color=PURPLE,ls="--",lw=1.6,label="Tangente")
             a.plot([ttan,xx,xx],[y,y,yy],color=PURPLE,ls=":",lw=1.5)
-            a.annotate(r"$\Delta t$ = "+f(dt)+" s",((ttan+xx)/2,y),xytext=(0,-13),textcoords="offset points",ha="center",color=PURPLE,fontsize=9,clip_on=True)
-            a.annotate(r"$\Delta I$ = "+f(slope*dt)+" mA",(xx,(y+yy)/2),xytext=(5 if xx<.76*p["T"] else -5,0),textcoords="offset points",ha="left" if xx<.76*p["T"] else "right",va="center",color=PURPLE,fontsize=9,clip_on=True)
+            # Symbols outside the legs; numbers in the separate evaluation row.
+            dy=yy-y;vert=-1 if dy>=0 else 1
+            if (vert<0 and y>lo+.065*(hi-lo)) or (vert>0 and y<hi-.065*(hi-lo)):
+                a.annotate(r"$\Delta t$",((ttan+xx)/2,y),xytext=(0,5*vert),textcoords="offset points",ha="center",va="top" if vert<0 else "bottom",color=PURPLE,fontsize=9,clip_on=True)
+            if abs(dy)>.045*(hi-lo) and ((sign<0 and xx>.07*p["T"]) or (sign>0 and xx<.93*p["T"])):
+                a.annotate(r"$\Delta I$",(xx,(y+yy)/2),xytext=(6*sign,0),textcoords="offset points",ha="left" if sign>0 else "right",va="center",color=PURPLE,fontsize=9,clip_on=True)
+            phase+="  ·  "+r"$\Delta t$ = "+f(dt)+" s,  "+r"$\Delta I$ = "+f(slope*dt)+" mA"
+        a.text(.0,-.27,phase,transform=a.transAxes,color=PURPLE,fontsize=9,va="top")
     elif show_tangent:
         a.text(.0,-.20,"Tangentenpunkt: "+f(ttan)+" s (noch nicht erreicht)",transform=a.transAxes,color=PURPLE,fontsize=9,va="top")
     a.legend(loc="best",fontsize=9)
