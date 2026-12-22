@@ -13,7 +13,7 @@ Abgestimmt auf Unterrichtsskript Kapitel 3, Kursstufe JG1/JG2.
 | 07 | Selbstinduktion beim Ein- und Ausschalten | Python freigegeben, HTML verfügbar; HTML-Praxistest offen |
 | 08 | Induktivität einer Spule | Python freigegeben, HTML verfügbar; HTML-Praxistest offen |
 | 09 | Energie des Magnetfeldes | Python freigegeben, HTML verfügbar; HTML-Praxistest offen |
-| 10 | Erzeugung sinusförmiger Wechselspannung | Python implementiert; Praxistest offen |
+| 10 | Erzeugung sinusförmiger Wechselspannung | Python freigegeben, HTML verfügbar; HTML-Praxistest offen |
 | 11 | Effektivwerte bei Wechselstrom | geplant |
 | 12 | Widerstand, Kondensator und Spule im Wechselstromkreis | geplant |
 | 13 | RLC-Reihenschaltung und Resonanz | geplant |
@@ -22,4 +22,4 @@ Elektrische Wirbelfelder und fallender Magnet im Metallrohr entfallen als eigene
 
 ## Standards und Ablauf
 
-Python-Prototyp → Praxistest → HTML-Version → Portal (HTML-, Python- und QR-Links) sowie zentrales Handbuch (PDF/LaTeX) ergänzen. Dezimalkomma, kursiv gesetzte Größen und normale Einheiten, mathematische Indizes, direkte Eingabefelder und Schieberegler. CSV-Export nur bei Bedarf. Virtuelle Experimente bleiben zurückgestellt.
+Python-Prototyp → Praxistest → HTML-Version → Portal (HTML-, Python- und QR-Links) sowie zentrales Handbuch (PDF/LaTeX) ergänzen. Dezimalkomma, kursiv gesetzte Größen und normale Einheiten, mathematische Indizes, kleine mathematische Abstände zwischen Faktoren und Winkelfunktionen, direkte Eingabefelder und Schieberegler. CSV-Export nur bei Bedarf. Virtuelle Experimente bleiben zurückgestellt.

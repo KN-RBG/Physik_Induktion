@@ -1,7 +1,8 @@
 # 10 – Erzeugung sinusförmiger Wechselspannung
 
-Python-Prototyp zu Abschnitt 3.8 des Unterrichtsskripts (Kursstufe).
-HTML-Version folgt nach Freigabe.
+Simulation zu Abschnitt 3.8 des Unterrichtsskripts (Kursstufe).
+
+[HTML-Version im Browser öffnen](https://kn-rbg.github.io/Physik_Induktion/simulationen/10_wechselspannung/simulation.html). Python freigegeben; HTML-Praxistest offen.
 
 ## Start
 
