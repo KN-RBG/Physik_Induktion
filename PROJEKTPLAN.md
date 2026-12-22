@@ -15,7 +15,7 @@ Abgestimmt auf Unterrichtsskript Kapitel 3, Kursstufe JG1/JG2.
 | 09 | Energie des Magnetfeldes | Python freigegeben, HTML verfügbar; HTML-Praxistest offen |
 | 10 | Erzeugung sinusförmiger Wechselspannung | Python freigegeben, HTML verfügbar; HTML-Praxistest offen |
 | 11 | Effektivwerte bei Wechselstrom | Python freigegeben, HTML verfügbar; HTML-Praxistest offen |
-| 12 | Widerstand, Kondensator und Spule im Wechselstromkreis | geplant |
+| 12 | Widerstand, Kondensator und Spule im Wechselstromkreis | Python-Prototyp verfügbar; Freigabe offen |
 | 13 | RLC-Reihenschaltung und Resonanz | geplant |
 
 Elektrische Wirbelfelder und fallender Magnet im Metallrohr entfallen als eigene Simulationen. Black Box, Transformator, FI-Schutzschalter, Schutzdiode und Induktionskochfeld zurückgestellt.
