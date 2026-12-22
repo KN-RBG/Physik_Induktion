@@ -14,7 +14,7 @@ Abgestimmt auf Unterrichtsskript Kapitel 3, Kursstufe JG1/JG2.
 | 08 | Induktivität einer Spule | Python freigegeben, HTML verfügbar; HTML-Praxistest offen |
 | 09 | Energie des Magnetfeldes | Python freigegeben, HTML verfügbar; HTML-Praxistest offen |
 | 10 | Erzeugung sinusförmiger Wechselspannung | Python freigegeben, HTML verfügbar; HTML-Praxistest offen |
-| 11 | Effektivwerte bei Wechselstrom | geplant |
+| 11 | Effektivwerte bei Wechselstrom | Python implementiert; Praxistest offen |
 | 12 | Widerstand, Kondensator und Spule im Wechselstromkreis | geplant |
 | 13 | RLC-Reihenschaltung und Resonanz | geplant |
 
