@@ -175,6 +175,9 @@ def launch():
     ttk.Label(header,text="Widerstand, Kondensator und Spule im Wechselstromkreis",font=("Arial",19,"bold")).pack(anchor="w")
     side=ttk.Frame(root);side.grid(row=1,column=0,sticky="nsew");side.rowconfigure(0,weight=1)
     bg=ttk.Style().lookup("TFrame","background") or "#f0f0f0"
+    # Tk may return a Windows system colour, e.g. SystemButtonFace.
+    # Convert the theme colour to RGB for Matplotlib.
+    bg_rgb=tuple(c/65535 for c in root.winfo_rgb(bg))
     sc=tk.Canvas(side,width=310,highlightthickness=0,background=bg);sc.grid(row=0,column=0,sticky="nsew")
     sb=ttk.Scrollbar(side,orient="vertical",command=sc.yview);sb.grid(row=0,column=1,sticky="ns");sc.configure(yscrollcommand=sb.set)
     panel=ttk.Frame(sc,padding=(12,3));wid=sc.create_window((0,0),window=panel,anchor="nw")
@@ -215,7 +218,7 @@ def launch():
     keep=[]
     def mathlabel(parent,tex):
         # Transparent raster matched to UI background, LaTeX-style subscript.
-        f=Figure(figsize=(.33,.24),dpi=100);f.patch.set_facecolor(bg)
+        f=Figure(figsize=(.33,.24),dpi=100);f.patch.set_facecolor(bg_rgb)
         f.text(.06,.45,tex,fontsize=11,va="center");a=FigureCanvasAgg(f);a.draw()
         pic=ImageTk.PhotoImage(Image.fromarray(np.asarray(a.buffer_rgba()).copy()));keep.append(pic)
         ttk.Label(parent,image=pic).pack(side="left")
@@ -313,4 +316,21 @@ class Tests(unittest.TestCase):
                 p["t"]=t;draw(f,p,k,real,True);c.draw()
 if __name__=="__main__":
     if "--test" in sys.argv:unittest.main(argv=[sys.argv[0]])
-    else:launch()
+    else:
+        try:
+            launch()
+        except Exception:
+            import traceback
+            details=traceback.format_exc()
+            print(details,file=sys.stderr)
+            # Make startup errors visible after double-click on Windows.
+            try:
+                import tkinter as tk
+                from tkinter import messagebox
+                window=tk._default_root or tk.Tk()
+                window.withdraw()
+                messagebox.showerror("Simulation konnte nicht gestartet werden",details,parent=window)
+                window.destroy()
+            except Exception:
+                pass
+            sys.exit(1)
