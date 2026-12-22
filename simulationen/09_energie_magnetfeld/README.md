@@ -1,7 +1,8 @@
 # 09 – Energie des Magnetfeldes
 
-Python-Prototyp für Kapitel 3.7 des Unterrichtsskripts (Kursstufe).
-HTML-Version folgt nach der Freigabe.
+Simulation für Kapitel 3.7 des Unterrichtsskripts (Kursstufe).
+
+[HTML-Version im Browser öffnen](https://kn-rbg.github.io/Physik_Induktion/simulationen/09_energie_magnetfeld/simulation.html). Python freigegeben; HTML-Praxistest offen.
 
 ## Start
 

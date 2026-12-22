@@ -10,6 +10,6 @@
 | 06 | [Wirbelstrombremse und Waltenhofen’sches Pendel](06_wirbelstrombremse/README.md) | freigegeben | [verfügbar](https://kn-rbg.github.io/Physik_Induktion/simulationen/06_wirbelstrombremse/simulation.html); Praxistest offen |
 | 07 | [Selbstinduktion beim Ein- und Ausschalten](07_selbstinduktion/README.md) | freigegeben | [verfügbar](https://kn-rbg.github.io/Physik_Induktion/simulationen/07_selbstinduktion/simulation.html); Praxistest offen |
 | 08 | [Induktivität einer Spule](08_induktivitaet/README.md) | freigegeben | [verfügbar](https://kn-rbg.github.io/Physik_Induktion/simulationen/08_induktivitaet/simulation.html); Praxistest offen |
-| 09 | [Energie des Magnetfeldes](09_energie_magnetfeld/README.md) | verfügbar; Praxistest offen | ausstehend |
+| 09 | [Energie des Magnetfeldes](09_energie_magnetfeld/README.md) | freigegeben | [verfügbar](https://kn-rbg.github.io/Physik_Induktion/simulationen/09_energie_magnetfeld/simulation.html); Praxistest offen |
 
 Alle weiteren Simulationen siehe [Projektplan](../PROJEKTPLAN.md).
