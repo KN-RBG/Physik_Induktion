@@ -1,6 +1,8 @@
 # 13 – RLC-Reihenschaltung und Resonanz
 
-Abschnitt 3.10 des Unterrichtsskripts (Siebkette). Python-Prototyp zur Erprobung; HTML folgt nach Freigabe.
+Abschnitt 3.10 des Unterrichtsskripts (Siebkette). Python freigegeben; HTML-Praxistest offen.
+
+[HTML-Version im Browser öffnen](https://kn-rbg.github.io/Physik_Induktion/simulationen/13_rlc_reihenschaltung/simulation.html).
 
 ## Start
 
