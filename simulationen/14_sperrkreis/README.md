@@ -1,6 +1,8 @@
 # 14 – Sperrkreis und Parallelresonanz
 
-Python-Prototyp für Kapitel 3.10, Kursstufe. HTML folgt nach Freigabe.
+Kapitel 3.10, Kursstufe. Python freigegeben, HTML verfügbar; HTML-Praxistest offen.
+
+[HTML-Version öffnen](https://kn-rbg.github.io/Physik_Induktion/simulationen/14_sperrkreis/simulation.html).
 
 ## Start
 
