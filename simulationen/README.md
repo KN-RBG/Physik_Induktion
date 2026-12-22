@@ -14,5 +14,6 @@
 | 10 | [Erzeugung sinusförmiger Wechselspannung](10_wechselspannung/README.md) | freigegeben | [verfügbar](https://kn-rbg.github.io/Physik_Induktion/simulationen/10_wechselspannung/simulation.html); Praxistest offen |
 | 11 | [Effektivwerte bei Wechselstrom](11_effektivwerte/README.md) | freigegeben | [verfügbar](https://kn-rbg.github.io/Physik_Induktion/simulationen/11_effektivwerte/simulation.html); Praxistest offen |
 | 12 | [Widerstand, Kondensator und Spule im Wechselstromkreis](12_wechselstromwiderstaende/README.md) | freigegeben | [verfügbar](https://kn-rbg.github.io/Physik_Induktion/simulationen/12_wechselstromwiderstaende/simulation.html); Praxistest offen |
+| 13 | [RLC-Reihenschaltung und Resonanz](13_rlc_reihenschaltung/README.md) | [Prototyp zur Erprobung](13_rlc_reihenschaltung/rlc_reihenschaltung.py) | folgt nach Freigabe |
 
 Alle weiteren Simulationen siehe [Projektplan](../PROJEKTPLAN.md).
