@@ -73,7 +73,7 @@ def circuit(ax,p,r,mode):
     # source with long positive plate and short negative plate
     line(ax,(left,bot),(left,3.8));line(ax,(left,4.35),(left,top))
     line(ax,(left-.36,4.35),(left+.36,4.35),lw=2.5);line(ax,(left-.23,3.8),(left+.23,3.8),lw=2.5)
-    ax.text(left-.05,4.73,"+",color=RED,ha="center",fontsize=13);ax.text(left-.05,3.36,"−",color=BLUE,ha="center",fontsize=13)
+    ax.text(left-.64,4.35,"+",color=RED,ha="center",va="center",fontsize=13);ax.text(left-.64,3.8,"−",color=BLUE,ha="center",va="center",fontsize=13)
     ax.text(left+.56,3.0,r"$U_0$ = "+f(p["U"])+" V",color=INK,va="center",fontsize=10)
     # switch isolates ideal source; parallel branches always remain linked.
     a,b=2.65,4.05
