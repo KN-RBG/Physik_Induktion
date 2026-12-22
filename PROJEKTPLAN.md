@@ -17,6 +17,7 @@ Abgestimmt auf Unterrichtsskript Kapitel 3, Kursstufe JG1/JG2.
 | 11 | Effektivwerte bei Wechselstrom | Python freigegeben, HTML verfügbar; HTML-Praxistest offen |
 | 12 | Widerstand, Kondensator und Spule im Wechselstromkreis | Python freigegeben, HTML verfügbar; HTML-Praxistest offen |
 | 13 | RLC-Reihenschaltung und Resonanz | Python freigegeben, HTML verfügbar; HTML-Praxistest offen |
+| 14 | Sperrkreis und Parallelresonanz | Python-Prototyp; Praxistest und HTML offen |
 
 Elektrische Wirbelfelder und fallender Magnet im Metallrohr entfallen als eigene Simulationen. Black Box, Transformator, FI-Schutzschalter, Schutzdiode und Induktionskochfeld zurückgestellt.
 

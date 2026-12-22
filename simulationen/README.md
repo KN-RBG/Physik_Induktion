@@ -15,5 +15,6 @@
 | 11 | [Effektivwerte bei Wechselstrom](11_effektivwerte/README.md) | freigegeben | [verfügbar](https://kn-rbg.github.io/Physik_Induktion/simulationen/11_effektivwerte/simulation.html); Praxistest offen |
 | 12 | [Widerstand, Kondensator und Spule im Wechselstromkreis](12_wechselstromwiderstaende/README.md) | freigegeben | [verfügbar](https://kn-rbg.github.io/Physik_Induktion/simulationen/12_wechselstromwiderstaende/simulation.html); Praxistest offen |
 | 13 | [RLC-Reihenschaltung und Resonanz](13_rlc_reihenschaltung/README.md) | freigegeben | [verfügbar](https://kn-rbg.github.io/Physik_Induktion/simulationen/13_rlc_reihenschaltung/simulation.html); Praxistest offen |
+| 14 | [Sperrkreis und Parallelresonanz](14_sperrkreis/README.md) | [Prototyp](14_sperrkreis/sperrkreis.py); Praxistest offen | ausstehend |
 
 Alle weiteren Simulationen siehe [Projektplan](../PROJEKTPLAN.md).
