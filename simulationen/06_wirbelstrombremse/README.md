@@ -1,5 +1,11 @@
 # 06 – Wirbelstrombremse und Waltenhofen’sches Pendel
 
+## HTML-Version
+
+[Simulation im Browser öffnen](https://kn-rbg.github.io/Physik_Induktion/simulationen/06_wirbelstrombremse/simulation.html)
+
+Die HTML-Version enthält dieselben Versuchsanordnungen, Parameter und das numerische Modell wie Python. JavaScript-Modelltests bestanden; interaktiver Browsertest auf Zielgeräten offen.
+
 ## Python-Version
 
 ```bash
@@ -28,4 +34,4 @@ Die magnetische Kraft wirkt entgegen der horizontalen Geschwindigkeit. Die mecha
 python wirbelstrombremse.py --test
 ```
 
-Zehn automatische Modell- und Darstellungstests bestanden; interaktiver Praxistest steht aus.
+Zehn automatische Modell- und Darstellungstests bestanden; Python-Version freigegeben.
