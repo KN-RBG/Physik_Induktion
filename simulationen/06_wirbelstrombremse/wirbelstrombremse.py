@@ -16,12 +16,12 @@ PENDULUM="Waltenhofen’sches Pendel"; LINEAR="Geradlinig bewegte Platte"
 SOLID="Massive Platte"; SLOTTED="Geschlitzte Platte"
 MATERIALS={"Aluminium":35e6,"Kupfer":58e6,"Nichtleiter":0.}
 G=9.81
-DEFAULTS=dict(B=250.,fw=10.,fringe=1.5,w=9.,h=8.,d=1.,mass=200.,L=40.,alpha0=25.,v=.45,slots=6.,T=8.,t=0.)
+DEFAULTS=dict(B=250.,fw=10.,fringe=1.5,w=9.,h=8.,d=1.,mass=200.,L=40.,alpha0=25.,v=.45,slots=6.,T=8.,Tlin=2.,t=0.)
 PARAMS=[
  ("B","B","mT",-800.,800.,10.,0),("fw","b","cm",4.,22.,.5,1),("fringe","a","cm",.5,4.,.1,1),
  ("w","w","cm",5.,15.,.5,1),("h","h","cm",4.,12.,.5,1),("d","d","mm",.5,3.,.1,1),("slots","N","",2.,12.,1.,0),
  ("mass","m","g",100.,500.,5.,0),("L","l","cm",25.,70.,1.,1),("alpha0","α₀","°",5.,45.,1.,1),
- ("v","v","m/s",.10,1.5,.05,2),("T","T","s",2.,15.,.5,1)
+ ("v","v₀","m/s",.10,1.5,.05,2),("T","T","s",2.,15.,.5,1),("Tlin","T","s",.2,15.,.1,1)
 ]
 def fmt(v,n=2):
     if abs(v)<.5*10**(-n):v=0.
@@ -58,15 +58,30 @@ def currents(p,x,v,plate,material,enabled=True):
     F=-k*np.asarray(v);P=k*np.asarray(v)**2
     return I,F,P,k
 def span(p):return (p["fw"]+p["w"])/200+4*p["fringe"]/100
-def duration(p,mode):return p["T"] if mode==PENDULUM else 2*span(p)/p["v"]
+def duration(p,mode):return p["T"] if mode==PENDULUM else p["Tlin"]
 def solve(p,mode,plate,material,enabled=True):
     """Return full trajectory with time, position, velocity, force and energy.
-    Pendulum: RK4 with step limited by maximum effective damping rate.
+    Both modes: RK4 with step limited by maximum effective damping rate.
     """
     T=duration(p,mode);mass=p["mass"]/1000;ell=p["L"]/100
     if mode==LINEAR:
-        t=np.linspace(0,T,1001);x=-span(p)+p["v"]*t;v=np.full_like(t,p["v"]);theta=np.zeros_like(t)
-        I,F,P,k=currents(p,x,v,plate,material,enabled);Q=np.r_[0,np.cumsum((P[:-1]+P[1:])*.5*np.diff(t))]
+        # No external drive: m dv/dt = -k(x)v. Both plate types use the
+        # same starting position, starting speed and observation time.
+        x0=-span(p);v0=p["v"];end=max(span(p),x0+T*v0)
+        gx=np.linspace(x0,end,max(3001,math.ceil((end-x0)/(p["fringe"]/100/30))+1))
+        _,_,gk=coupling(p,gx,plate,material,enabled);kmax=float(np.max(gk))
+        dt=min(.004,.15*mass/max(kmax,1e-12),p["fringe"]/100/(10*v0))
+        N=max(2,math.ceil(T/dt)+1);t=np.linspace(0,T,N);dt=t[1]-t[0]
+        x=np.empty(N);v=np.empty(N);Q=np.empty(N);x[0]=x0;v[0]=v0;Q[0]=0.
+        def rhs(a,b):
+            k=float(np.interp(a,gx,gk))
+            return b,-k*b/mass,k*b*b
+        for i in range(N-1):
+            a,b=x[i],v[i];u=rhs(a,b);v1=rhs(a+dt*u[0]/2,b+dt*u[1]/2);w1=rhs(a+dt*v1[0]/2,b+dt*v1[1]/2);z1=rhs(a+dt*w1[0],b+dt*w1[1])
+            x[i+1]=a+dt*(u[0]+2*v1[0]+2*w1[0]+z1[0])/6
+            v[i+1]=max(0.,b+dt*(u[1]+2*v1[1]+2*w1[1]+z1[1])/6)
+            Q[i+1]=Q[i]+dt*(u[2]+2*v1[2]+2*w1[2]+z1[2])/6
+        theta=np.zeros_like(t);I,F,P,k=currents(p,x,v,plate,material,enabled)
         Ek=.5*mass*v*v;Ep=np.zeros_like(t)
     else:
         # A dense interpolation table makes the numerical time integration cheap.
@@ -99,7 +114,7 @@ def title(ax,s):ax.set_title(s,loc="left",fontweight="bold",fontsize=11.5,color=
 def schematic(ax,p,mode,plate,material,enabled,r,show_currents=True):
     ax.set(xlim=(0,12),ylim=(0,8.5),aspect="equal");ax.axis("off");title(ax,"Pendel im Magnetfeld" if mode==PENDULUM else "Platte im begrenzten Magnetfeld")
     ell=p["L"]/100;w=p["w"]/100;h=p["h"]/100;fw=p["fw"]/100;fr=p["fringe"]/100
-    reach=max(ell*math.sin(math.radians(p["alpha0"])) if mode==PENDULUM else span(p),fw/2+3*fr)+w/2
+    reach=max(ell*math.sin(math.radians(p["alpha0"])) if mode==PENDULUM else max(span(p),abs(r["x"])),fw/2+3*fr)+w/2
     scale=5.1/max(reach,.12);scale=min(scale,32.)
     cx=6;cy=2.3 if mode==PENDULUM else 4.3
     x=cx+scale*r["x"]
@@ -156,18 +171,20 @@ def draw(fig,p,mode,plate,material,enabled,data,reference=None,show_currents=Tru
     rows=[(r"$x$",adaptive(r["x"]*100)+" cm",INK),(r"$v_x$",adaptive(r["v"])+" m/s",GREEN),(r"$F_{\mathrm{mag}}$",adaptive(r["F"]*1000)+" mN",RED),(r"$P_R$",adaptive(r["P"]*1000)+" mW",ORANGE)]
     if mode==PENDULUM:rows.insert(0,(r"$\alpha$",adaptive(math.degrees(r["theta"]))+"°",INK));rows.extend([(r"$E_{\mathrm{kin}}$",adaptive(r["Ek"]*1000)+" mJ",GREEN),(r"$E_{\mathrm{pot}}$",adaptive(r["Ep"]*1000)+" mJ",BLUE)])
     rows.append((r"$Q$ (Joule-Wärme)",adaptive(r["Q"]*1000)+" mJ",ORANGE))
-    if mode==LINEAR:rows.append((r"$W_{\mathrm{ext}}$",adaptive(r["Q"]*1000)+" mJ",INK))
+    if mode==LINEAR:
+        rows.insert(2,(r"$a_x$",adaptive(r["F"]/(p["mass"]/1000))+" m/s²",RED))
+        rows.insert(-1,(r"$E_{\mathrm{kin}}$",adaptive(r["Ek"]*1000)+" mJ",GREEN))
     for i,(label,val,c) in enumerate(rows):
         yy=.94-i*.085;info.text(.02,yy,label,va="center",fontsize=9.5,color=c);info.text(.98,yy,val,va="center",ha="right",fontsize=9.5,color=c);info.axhline(yy-.041,xmin=.02,xmax=.98,color="#e1e7eb",lw=.75)
     info.text(.02,.17,r"$F_{\mathrm{mag}}=-k(x)\,v_x,\quad P_R=k(x)\,v_x^2$",fontsize=12,color=INK)
-    info.text(.02,.066,r"$E_{\mathrm{kin}}+E_{\mathrm{pot}}+Q\approx E_0$" if mode==PENDULUM else r"$W_{\mathrm{ext}}=Q$",fontsize=11,color=INK)
+    info.text(.02,.066,r"$E_{\mathrm{kin}}+E_{\mathrm{pot}}+Q\approx E_0$" if mode==PENDULUM else r"$E_{\mathrm{kin}}+Q\approx E_{\mathrm{kin},0}$",fontsize=11,color=INK)
     rg=gs[1].subgridspec(3,1,hspace=.66);axes=[]
     def chart(ax,key,label,heading,c,factor=1):
         title(ax,heading);xs,ys=visible(data,t,key);ax.plot(xs,ys*factor,color=c,lw=2)
         maxval=max(.01,float(np.max(np.abs(data[key])))*factor)
         if reference is not None:
             ds,lab=reference;xx,yy=visible(ds,t,key);ax.plot(xx,yy*factor,color="#7d8992",ls="--",lw=1.5,label=lab);maxval=max(maxval,float(np.max(np.abs(ds[key])))*factor);ax.legend(loc="upper right",fontsize=7.5)
-        ax.set_ylim((-1.15*maxval,1.15*maxval) if key not in ("Q","E") else (0,1.15*maxval))
+        ax.set_ylim((-1.15*maxval,1.15*maxval) if key not in ("Q","E") and not (key=="v" and mode==LINEAR) else (0,1.15*maxval))
         ax.set(xlim=(0,T),xlabel=r"$t$ / s",ylabel=label);ax.grid(color="#dce3e8",lw=.7);ax.axhline(0,color="#adbcc5",lw=.8)
         ax.spines[["top","right"]].set_visible(False);ax.xaxis.set_major_locator(MaxNLocator(6));ax.yaxis.set_major_locator(MaxNLocator(4))
         f=FuncFormatter(lambda v,pos:adaptive(v));ax.xaxis.set_major_formatter(f);ax.yaxis.set_major_formatter(f);ax.tick_params(labelsize=8);ax.xaxis.label.set_size(10);ax.yaxis.label.set_size(10)
@@ -267,7 +284,7 @@ def launch():
     settings=ttk.Frame(panel);settings.pack(fill="x");pend_frame=ttk.Frame(settings)
     ttk.Separator(pend_frame).pack(fill="x",pady=6);ttk.Label(pend_frame,text="Pendel",font=("Arial",11,"bold")).pack(anchor="w")
     for k,d in (("L","Pendellänge"),("alpha0","Anfangsauslenkung"),("T","Versuchsdauer")):add_param(pend_frame,k,d)
-    lin_frame=ttk.Frame(settings);ttk.Separator(lin_frame).pack(fill="x",pady=6);ttk.Label(lin_frame,text="Geradlinige Bewegung",font=("Arial",11,"bold")).pack(anchor="w");add_param(lin_frame,"v","Vorgegebene Geschwindigkeit")
+    lin_frame=ttk.Frame(settings);ttk.Separator(lin_frame).pack(fill="x",pady=6);ttk.Label(lin_frame,text="Geradlinige Bewegung",font=("Arial",11,"bold")).pack(anchor="w");add_param(lin_frame,"v","Anfangsgeschwindigkeit");add_param(lin_frame,"Tlin","Versuchsdauer")
     ttk.Button(panel,text="Zurücksetzen",command=lambda:reset()).pack(fill="x",pady=7)
     ttk.Label(panel,text="Die gestrichelte Vergleichskurve verwendet dieselbe Masse und dieselben übrigen Parameter. Zeitmarke anklicken oder ziehen.",wraplength=275,foreground="#647784").pack(anchor="w",pady=4)
     def stop():
@@ -337,8 +354,22 @@ class ModelTests(unittest.TestCase):
     def test_comparison(self):
         p=DEFAULTS.copy();a=solve(p,PENDULUM,SOLID,"Aluminium");b=solve(p,PENDULUM,SLOTTED,"Aluminium");self.assertLess(a["E"][-1],b["E"][-1])
     def test_linear(self):
-        p=DEFAULTS.copy();z=solve(p,LINEAR,SOLID,"Aluminium");self.assertAlmostEqual(z["x"][0],-span(p));self.assertAlmostEqual(z["x"][-1],span(p));self.assertGreater(z["Q"][-1],0);self.assertTrue(np.all(z["F"]<=0))
+        p=DEFAULTS.copy();z=solve(p,LINEAR,SOLID,"Aluminium");self.assertAlmostEqual(z["x"][0],-span(p));self.assertGreater(z["Q"][-1],0);self.assertTrue(np.all(z["F"]<=0));self.assertTrue(np.all(np.diff(z["v"])<=1e-12));self.assertTrue(np.all(z["v"]>=0))
+        b=solve(p,LINEAR,SLOTTED,"Aluminium");self.assertLess(z["v"][-1],b["v"][-1]);self.assertLess(z["x"][-1],b["x"][-1])
+        np.testing.assert_allclose(z["Ek"]+z["Q"],z["Ek"][0],atol=2e-6)
+        np.testing.assert_allclose(b["Ek"]+b["Q"],b["Ek"][0],atol=2e-6)
         ts,y=visible(z,.1,"F");self.assertTrue(np.all(ts<=.1+1e-12));self.assertAlmostEqual(ts[-1],.1)
+    def test_linear_no_field(self):
+        p=DEFAULTS.copy()
+        for mat,on in (("Nichtleiter",True),("Aluminium",False)):
+            z=solve(p,LINEAR,SOLID,mat,on)
+            np.testing.assert_allclose(z["v"],p["v"]);np.testing.assert_allclose(z["x"],-span(p)+p["v"]*z["t"],atol=1e-10)
+            np.testing.assert_array_equal(z["Q"],0.)
+    def test_linear_strong_braking(self):
+        p=dict(DEFAULTS,B=800.,mass=100.,d=3.,v=.1)
+        z=solve(p,LINEAR,SOLID,"Kupfer")
+        self.assertTrue(np.all(np.diff(z["v"])<=1e-12));self.assertTrue(np.all(z["v"]>=0))
+        self.assertLess(z["v"][-1],.001);np.testing.assert_allclose(z["Ek"]+z["Q"],z["Ek"][0],atol=2e-6)
     def test_render(self):
         from matplotlib.backends.backend_agg import FigureCanvasAgg
         f=Figure(figsize=(11,7.5));c=FigureCanvasAgg(f);p=DEFAULTS.copy()
