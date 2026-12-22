@@ -1,5 +1,11 @@
 # 08 – Induktivität einer Spule
 
+## HTML-Version
+
+[Simulation im Browser öffnen](https://kn-rbg.github.io/Physik_Induktion/simulationen/08_induktivitaet/simulation.html)
+
+HTML-Version mit Messreihen, Modellkurve und Linearisierung. JavaScript-Modelltests bestanden; interaktiver Browsertest auf Zielgeräten offen.
+
 ## Python-Version
 
 ```bash
@@ -28,4 +34,4 @@ Ideale lange Spule: L = μ_0 μ_r n² A/l, B = μ_0 μ_r n I/l, Φ = B A und Ψ 
 python induktivitaet.py --test
 ```
 
-Sechs automatische Modell- und Darstellungstests bestanden; interaktiver GUI-Praxistest offen.
+Sechs automatische Modell- und Darstellungstests bestanden; Python-Version freigegeben.

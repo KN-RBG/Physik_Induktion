@@ -1,0 +1,107 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Induktivität einer Spule – Physik Kursstufe</title><style>
+:root{font:16px/1.45 system-ui,sans-serif;color:#19344b;background:#f2f6f9;--border:#d4dfe8}*{box-sizing:border-box}body{margin:0}header{background:#193c58;color:white;padding:1rem clamp(1rem,3vw,2rem)}header a{color:#c5eafa}h1{font-size:clamp(1.45rem,3vw,2rem);line-height:1.2;margin:.35rem 0}main{max-width:1530px;margin:1rem auto;display:grid;grid-template-columns:300px minmax(0,1fr);gap:1rem;padding:0 1rem;align-items:start}.panel{background:#fff;border:1px solid var(--border);border-radius:8px;padding:.9rem;min-width:0}fieldset{border:1px solid var(--border);border-radius:6px;margin:0 0 .65rem;padding:.5rem .65rem;min-width:0}legend{font-weight:600;padding:0 .25rem}button,select,input{font:inherit;color:#19344b}button,select{border:1px solid #afc2d0;border-radius:5px;padding:.4rem .6rem;width:100%;background:#eef5fa;cursor:pointer}select{background:white}button:hover{background:#dcebf4}button.primary{background:#186a9c;color:white;border-color:#186a9c}.control{margin:.5rem 0}.row{display:flex;align-items:center;justify-content:space-between;gap:.45rem}.row label{font-size:.92rem}input[type=range]{width:100%;accent-color:#1765a3;display:block;margin:.25rem 0}input[type=text]{width:5.1rem;text-align:right;padding:.25rem;border:1px solid #afc2d0;border-radius:4px;background:white;font-variant-numeric:tabular-nums}input[type=radio]{accent-color:#1765a3}.radio{display:block;margin:.3rem 0}.workspace{display:grid;grid-template-columns:1fr 1.12fr;gap:.8rem;align-items:start}.column{display:grid;gap:.8rem;min-width:0}h2{font-size:1.08rem;margin:0 0 .55rem}svg{width:100%;height:auto;display:block}svg text{font-family:system-ui,sans-serif;fill:#253946;font-size:13px}svg .small{font-size:11px}svg .grid{stroke:#dbe4eb;stroke-width:1}svg .axis{stroke:#94a6b2;stroke-width:1}svg .tick{font-size:11px}.chart{touch-action:none;user-select:none;cursor:crosshair}.formula{font-size:1.15rem;text-align:center;margin:.7rem 0}.frac{display:inline-flex;vertical-align:middle;flex-direction:column;text-align:center;line-height:1.18;margin:0 .14em}.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 .17em .1em}.frac>span+span{padding:.1em .17em 0}sub{font-size:.72em;vertical-align:-.28em;line-height:0}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.94rem}td{padding:.43rem .15rem;border-bottom:1px solid #e1e7eb}td:last-child{text-align:right;white-space:nowrap}td:first-child{padding-right:.4rem}.note{font-size:.85rem;color:#506579;margin:.5rem 0 0}.buttons{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin:.5rem 0}.warning{display:none}[hidden]{display:none!important}
+@media(max-width:1100px){main{grid-template-columns:260px minmax(0,1fr)}.workspace{grid-template-columns:1fr}.diagram svg{max-width:580px;margin:auto}}@media(max-width:650px){main{grid-template-columns:1fr;padding:0 .6rem}.warning{display:block}}
+
+.workspace{grid-template-columns:1fr 1.15fr}.compact{padding:.65rem .85rem}.chart{max-height:230px}.formula{text-align:left;padding-left:.2rem}.measurement-note{margin-top:.7rem}.note{line-height:1.45}input[type=checkbox]{accent-color:#1765a3}aside{max-height:calc(100vh - 105px);overflow:auto;position:sticky;top:.5rem}@media(max-width:1100px){.workspace{grid-template-columns:1fr}}@media(max-width:650px){aside{max-height:none;position:static}}
+.minicharts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.15rem}.minicharts h3{margin:0 0 .25rem;font-size:.86rem;text-align:center}.chart{max-height:none}.workspace{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}.plot-key{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem 1rem;font-size:.85rem}.plot-key span{white-space:nowrap}td{padding:.32rem .15rem}.formula{font-size:1.04rem}input:disabled{opacity:.5} @media(max-width:1100px){.workspace{grid-template-columns:1fr}} 
+.diagram svg{max-height:410px}.workspace{grid-template-columns:1fr 1.25fr}.formula{font-size:1.15rem}@media(max-width:1100px){.workspace{grid-template-columns:1fr}}.diagram svg{max-height:360px}.workspace{grid-template-columns:1fr 1.15fr}.chart{max-height:245px}@media(max-width:1100px){.workspace{grid-template-columns:1fr}}
+
+
+.chart{max-height: none}.diagram svg{max-height:340px}#tan-values{color:#805ca4;min-height:2.4em;font-size:.88rem}.plot-key{margin:.2rem 0}.diagram .note{margin-top:0}.formula{font-size:1.04rem}
+
+.diagram svg{max-height:340px}.model-warning{color:#ba3b42}.measure-table{max-height:9.5rem;overflow:auto;margin-top:.4rem;border:1px solid var(--border);border-radius:4px}th{text-align:right;font-size:.86rem;background:#edf3f7;padding:.3rem;position:sticky;top:0}td{padding:.32rem .3rem}.measure-table td{text-align:right}#chart {max-height:700px}.formula{font-size:1.04rem}#status:empty{display:none}</style></head><body><header><a href="https://kn-rbg.github.io/Physik_Simulationen/">← Physik-Simulationen</a><h1>Induktivität einer Spule</h1></header>
+<main><aside class="panel"><h2>Einstellungen</h2><fieldset><legend>Untersuchung</legend><select id="mode" aria-label="Untersuchungsgröße"><option value="N">Windungszahl n</option><option value="A">Querschnittsfläche A</option><option value="l">Spulenlänge l</option><option value="mu">Relative Permeabilität μᵣ</option><option value="rate">Stromänderungsrate dI/dt</option></select>
+<label class="radio"><input type="checkbox" id="curve"> Modellkurve anzeigen</label><label class="radio"><input type="checkbox" id="linear"> <span id="linear-label">Linearisieren: n²</span></label><label class="radio"><input type="checkbox" id="formula" checked> Modellformeln anzeigen</label>
+<button id="take" class="primary">Messpunkt aufnehmen</button><button id="clear" style="margin-top:.35rem">Messreihe löschen</button><div class="measure-table"><table><thead><tr><th id="measure-x">n</th><th id="measure-y"><i>L</i> / mH</th></tr></thead><tbody id="measurements"></tbody></table></div><p id="status" class="note" role="status"></p></fieldset>
+<fieldset><legend>Spule und Kern</legend><div id="coil-controls"></div><p class="note">μᵣ = 1: Luftspule; μᵣ &gt; 1: idealer linearer Kern.</p></fieldset><fieldset><legend>Strom</legend><div id="current-controls"></div></fieldset><button id="reset">Zurücksetzen</button><p class="note">Bei Änderung eines konstant zu haltenden Spulenparameters wird die Messreihe gelöscht.</p><p class="note warning">Für die Untersuchung wird ein PC oder Laptop empfohlen.</p></aside>
+<div class="workspace"><div class="column"><section class="panel diagram"><h2>Spule</h2><svg id="diagram" viewBox="0 0 480 340" role="img" aria-label="Schematische Spule mit Magnetfeld"></svg><p id="short-warning" class="note model-warning" hidden>Kurze Spule: Langspulennäherung nur eingeschränkt gültig.</p><p class="note">Langspulenmodell – Windungen und Abmessungen schematisch.</p></section><section class="panel"><h2>Berechnete Größen</h2><table><tbody id="results"></tbody></table><div id="formulas"><div class="formula"><i>L</i> = <i>μ</i><sub>0</sub><i>μ</i><sub>r</sub> · <span class="frac"><span><i>n</i><sup>2</sup><i>A</i></span><span><i>l</i></span></span></div><div class="formula"><i>B</i> = <i>μ</i><sub>0</sub><i>μ</i><sub>r</sub> · <span class="frac"><span><i>nI</i></span><span><i>l</i></span></span>, &nbsp;<i>U</i><sub>ind</sub> = −<i>L</i> · <span class="frac"><span>d<i>I</i></span><span>d<i>t</i></span></span></div></div><p class="note" id="core-note" hidden></p></section></div>
+<div class="column"><section class="panel"><h2 id="chart-title">Abhängigkeit der Induktivität</h2><svg id="chart" viewBox="0 0 560 535" role="img" aria-label="Messreihe und Modellkurve"></svg><div class="plot-key"><span id="curve-key" style="color:#805ca4" hidden>━ Modellkurve</span><span id="points-key" style="color:#21815e" hidden>● Messpunkte</span><span style="color:#b97536">● Aktueller Wert</span></div><p class="note" id="chart-note">Messpunkte: 0 · Übrige Parameter werden konstant gehalten.</p></section></div></div></main>
+<script>
+"use strict";
+const BLUE="#246da3",GREEN="#21815e",RED="#ba3b42",ORANGE="#b97536",PURPLE="#805ca4",INK="#253946",GREY="#7a8791",MU0=4*Math.PI*1e-7;
+const DEFAULT={N:800,A:4,l:20,mu:1,I:.5,rate:100},p={...DEFAULT};let mode="N",points=[];
+const el=id=>document.getElementById(id),clamp=(v,l,h)=>Math.max(l,Math.min(h,v)),fmt=(v,n=1)=>(Math.abs(v)<.5*10**(-n)?0:v).toFixed(n).replace(".",",");
+function f(v,n=2){if(Math.abs(v)<1e-12)return "0";let d=Math.max(n,Math.min(9,2-Math.floor(Math.log10(Math.abs(v)))));return fmt(v,d).replace(/(,\d*?)0+$/,"$1").replace(/,$/,"")}
+function quantities(p){const A=p.A*1e-4,l=p.l*1e-2,L=MU0*p.mu*p.N*p.N*A/l,B=MU0*p.mu*p.N*p.I/l,phi=B*A;return {L,B,phi,psi:p.N*phi,Uind:-L*p.rate,aspect:l/(2*Math.sqrt(A/Math.PI))}}
+function response(p,k,v){const q=quantities({...p,[k]:v});return k==="rate"?q.Uind:q.L*1000}
+function xvalue(k,v,lin){return lin&&k==="N"?v*v:lin&&k==="l"?100/v:v}
+function context(p,k){return ["N","A","l","mu"].filter(q=>q!==k).map(q=>p[q]).join("|")}
+function addPoint(p,k,points){const x=p[k],y=response(p,k,x),i=points.findIndex(q=>Math.abs(q.x-x)<1e-10);if(i>=0)points[i]={x,y};else points.push({x,y});points.sort((a,b)=>a.x-b.x)}
+const specs=[["N","Windungszahl <i>n</i>",50,2000,10,0,"coil-controls"],["A","Querschnitt <i>A</i> / cm²",1,30,.5,1,"coil-controls"],["l","Spulenlänge <i>l</i> / cm",5,60,.5,1,"coil-controls"],["mu","Permeabilität <i>μ</i><sub>r</sub>",1,1000,1,1,"coil-controls"],["I","Momentane Stromstärke <i>I</i> / A",-2,2,.05,2,"current-controls"],["rate","Stromänderungsrate d<i>I</i>/d<i>t</i> / (A/s)",-500,500,5,1,"current-controls"]],ui={};
+function limits(k){const a=specs.find(s=>s[0]===k);return [a[2],a[3]]}
+function sync(k){const u=ui[k],[lo,hi]=limits(k);u.range.min=lo;u.range.max=hi;u.range.value=p[k];u.num.value=fmt(p[k],u.digits)}
+function syncAll(){for(const k of Object.keys(ui))sync(k);el("linear").disabled=!["N","l"].includes(mode);el("linear-label").textContent=mode==="N"?"Linearisieren: n²":mode==="l"?"Linearisieren: 1/l":"Linearisieren"}
+function assign(k,v){const before=context(p,mode);if(k==="N")v=Math.round(v);p[k]=v;sync(k);if(before!==context(p,mode)&&points.length){points=[];el("status").textContent="Messreihe gelöscht: Konstante geändert."}draw()}
+function initControls(){for(const [k,label,l,h,step,digits,parent] of specs){const row=document.createElement("div");row.className="control";row.innerHTML='<div class="row"><label for="num-'+k+'">'+label+'</label><input id="num-'+k+'" type="text" inputmode="decimal" aria-label="'+k+' direkt eingeben"></div><input id="range-'+k+'" type="range" min="'+l+'" max="'+h+'" step="any" aria-label="'+k+' einstellen">';el(parent).append(row);const num=el("num-"+k),range=el("range-"+k);ui[k]={num,range,row,digits};sync(k);range.addEventListener("input",()=>{const v=Number(range.value),[lo,hi]=limits(k);assign(k,clamp(step==="any"?v:Math.round(v/step)*step,lo,hi))});const commit=()=>{const s=num.value.trim().replace(",",".");const v=Number(s),[lo,hi]=limits(k);if(s&&Number.isFinite(v)&&v>=lo-.0005&&v<=hi+.0005)assign(k,clamp(v,lo,hi));else sync(k)};num.addEventListener("change",commit);num.addEventListener("keydown",e=>{if(e.key==="Enter"){commit();num.blur()}})}}
+
+
+
+const L=(x,y,X,Y,attrs="")=>'<line x1="'+x+'" y1="'+y+'" x2="'+X+'" y2="'+Y+'" '+attrs+'/>';
+const C=(x,y,r,attrs="")=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" '+attrs+'/>';
+const text=(x,y,s,attrs="")=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" '+attrs+'>'+s+'</text>';
+const idx=(q,i)=>'<tspan font-style="italic">'+q+'</tspan><tspan baseline-shift="sub" font-size="70%">'+i+'</tspan>',italic=q=>'<tspan font-style="italic">'+q+'</tspan>';
+const color=c=>'style="fill:'+c+'"',wire='stroke="'+INK+'" stroke-width="2.4" stroke-linecap="round" fill="none"';
+function arrow(x,y,X,Y,c){const th=Math.atan2(Y-y,X-x),sz=8;return L(x,y,X,Y,'stroke="'+c+'" stroke-width="2"')+'<path d="M'+X+' '+Y+' L'+(X-sz*Math.cos(th-.45))+' '+(Y-sz*Math.sin(th-.45))+' L'+(X-sz*Math.cos(th+.45))+' '+(Y-sz*Math.sin(th+.45))+' Z" fill="'+c+'"/>'}
+
+
+
+// Drawing coordinates follow the reviewed Python schematic (units mapped to SVG).
+const X=x=>40*x,Y=y=>340-40*y;
+const ln=(x,y,a,b,c=INK,w=2,dash="")=>L(X(x),Y(y),X(a),Y(b),'stroke="'+c+'" stroke-width="'+w+'" '+(dash?'stroke-dasharray="'+dash+'"':''));
+const pt=(x,y,r,c)=>C(X(x),Y(y),r,'fill="'+c+'"');
+const tx=(x,y,s,c=INK,anchor="middle",size=12)=>text(X(x),Y(y)+size*.31,s,'style="fill:'+c+';text-anchor:'+anchor+';font-size:'+size+'px"');
+const ar=(x,y,a,b,c=GREEN)=>arrow(X(x),Y(y),X(a),Y(b),c);
+const rect=(x,y,w,h,fill,stroke=INK,sw=1)=>'<rect x="'+X(x)+'" y="'+Y(y+h)+'" width="'+X(w)+'" height="'+X(h)+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>';
+const ellipse=(x,y,rx,ry,c)=>'<ellipse cx="'+X(x)+'" cy="'+Y(y)+'" rx="'+X(rx)+'" ry="'+X(ry)+'" fill="none" stroke="'+c+'" stroke-width="2"/>';
+
+const geom={l:65,r:545,t:12,b:161,w:560,h:205};
+function ticks(lo,hi,n=5){const raw=(hi-lo)/n,pow=10**Math.floor(Math.log10(raw)),k=raw/pow,step=(k<=1?1:k<=2?2:k<=2.5?2.5:k<=5?5:10)*pow;let values=[];for(let x=Math.ceil(lo/step-1e-9)*step;x<=hi+step*1e-9;x+=step)values.push(Math.abs(x)<step*1e-9?0:x);return values}
+
+
+function diagram(r){const left=1.5,mid=5.5,right=9.25,top=6.6,bot=1.35,on=r.on;let s="";
+const resistor=(x,y,h=1.05,w=.48)=>rect(x-w/2,y-h/2,w,h,"none",INK,2);
+s+=ln(left,bot,left,3.8)+ln(left,4.35,left,top)+ln(left-.36,4.35,left+.36,4.35,INK,2.5)+ln(left-.23,3.8,left+.23,3.8,INK,2.5);
+s+=tx(left-.64,4.35,"+",RED,"middle",17)+tx(left-.64,3.8,"−",BLUE,"middle",17)+tx(left+.56,3,idx("U","0")+" = "+f(p.U)+" V",INK,"start",12);
+let a=2.65,b=4.05;s+=ln(left,top,a,top)+ln(b,top,right,top)+pt(a,top,4,INK)+pt(b,top,4,INK)+ln(a,top,b,on?top:top+.68)+tx((a+b)/2,top+1.06,on?"S geschlossen":"S offen");
+s+=ln(left,bot,right,bot)+resistor(mid,4)+ln(mid,top,mid,4.525)+ln(mid,3.475,mid,bot)+tx(mid-.43,4,idx("R","2")+" = "+f(p.R2)+" Ω",INK,"end",12);
+s+=resistor(right,5.02,.92)+ln(right,top,right,5.48)+ln(right,4.56,right,4.13)+tx(right+.44,5.23,idx("R","Sp"),INK,"start",12)+tx(right+.44,4.85,f(p.Rs)+" Ω",INK,"start",12);
+for(let i=0;i<5;i++){let y=4.13-i*.44;s+='<path d="M'+X(right)+' '+Y(y)+' A14 8.8 0 0 1 '+X(right)+' '+Y(y-.44)+'" fill="none" stroke="'+INK+'" stroke-width="2"/>'}
+s+=ln(right,1.93,right,bot)+tx(right+.55,3.02,italic("L")+" = "+f(p.L)+" H",INK,"start",12)+pt(mid,top,4,INK)+pt(mid,bot,4,INK);
+if(Math.abs(r.I)>1e-8)s+=ar(right,6.4,right,5.67,BLUE)+tx(right+.23,6.13,idx("I","Sp"),BLUE,"start",12);
+if(Math.abs(r.I2)>1e-8){let sign=Math.sign(r.I2);s+=ar(mid,5.42+.4*sign,mid,5.42-.4*sign,ORANGE)+tx(mid+.23,5.42,idx("I","2"),ORANGE,"start",12)}
+if(on)s+=ar(4.35,top,5.16,top,GREEN)+ar(3,bot,2.15,bot,GREEN);else if(r.I>1e-8)s+=ar(6.4,top,7.5,top,GREEN)+ar(8.2,bot,7.1,bot,GREEN);
+if(Math.abs(r.Uind)>1e-7){let sign=Math.sign(r.Uind);s+=ar(right-.85,3.05+.71*sign,right-.85,3.05-.71*sign,PURPLE)+tx(right-1.10,3.05,idx("U","ind"),PURPLE,"end",12)}return s}
+
+function diagram(r){const cx=6,cy=4.4,w=3.1+5.8*(p.l-5)/55,h=1.2+2.05*(Math.sqrt(p.A)-1)/(Math.sqrt(30)-1),x1=cx-w/2,x2=cx+w/2,rx=Math.min(.29,w/15),ry=h/2,count=Math.round(7+20*(p.N-50)/1950);let s="";
+if(p.mu>1){s+=rect(x1,cy-.86*ry,w,1.72*ry,"#bdcbd3","#6f8591",1).replace("/>",' opacity=".72"/>')+tx(cx,cy-ry-.58,"Kern ("+idx("μ","r")+" = "+f(p.mu)+")",GREY)}
+else s+=tx(cx,cy-ry-.58,"Luftspule",GREY);
+for(let i=0;i<count;i++){let x=x1+w*i/(count-1);s+='<path d="M'+X(x)+' '+Y(cy+ry)+' A'+40*rx+' '+40*ry+' 0 0 0 '+X(x)+' '+Y(cy-ry)+'" fill="none" stroke="#be8651" stroke-width="1.1" stroke-dasharray="3 3" opacity=".7"/>'}
+for(let i=0;i<count;i++){let x=x1+w*i/(count-1);s+='<path d="M'+X(x)+' '+Y(cy+ry)+' A'+40*rx+' '+40*ry+' 0 0 1 '+X(x)+' '+Y(cy-ry)+'" fill="none" stroke="'+ORANGE+'" stroke-width="1.7"/>'}
+s+=ln(x1,cy-ry,x1-.8,cy-ry,ORANGE)+ln(x2,cy+ry,x2+.8,cy+ry,ORANGE);
+if(Math.abs(p.I)>1e-12){let sg=Math.sign(p.I);for(let yy of [cy-.32*ry,cy+.32*ry])s+=ar(cx-sg*w*.27,yy,cx+sg*w*.27,yy,BLUE);
+s+=tx(cx,cy+.65*ry,italic("B"),BLUE,"middle",15)+ln(x1-.8,cy-ry,x1-.8,cy-ry-.8,ORANGE)+ar(x1-.8,cy-ry-.40-.29*sg,x1-.8,cy-ry-.40+.29*sg,GREEN)+tx(x1-1.05,cy-ry-.42,italic("I"),GREEN,"end",12)
+}else s+=tx(cx,cy,italic("B")+" = 0",BLUE,"middle",14);
+let yy=cy+ry+.66;s+=ln(x1,cy+ry+.12,x1,yy+.17,GREY,.9)+ln(x2,cy+ry+.12,x2,yy+.17,GREY,.9)+ln(x1,yy,x2,yy,GREY,1);
+for(const [x,sg] of [[x1,1],[x2,-1]])s+=ln(x,yy,x+sg*.18,yy+.085,GREY)+ln(x,yy,x+sg*.18,yy-.085,GREY);
+s+=tx(cx,yy+.27,italic("l")+" = "+f(p.l)+" cm",INK,"middle",13)+tx(.42,7.88,italic("n")+" = "+f(p.N),INK,"start",14)+tx(11.57,7.88,italic("A")+" = "+f(p.A)+" cm²",INK,"end",14);
+return s}
+function xLabel(k,lin){if(lin&&k==="N")return italic("n")+"²";if(lin&&k==="l")return "1/"+italic("l")+" / m⁻¹";return {N:italic("n"),A:italic("A")+" / cm²",l:italic("l")+" / cm",mu:idx("μ","r"),rate:"d"+italic("I")+"/d"+italic("t")+" / (A/s)"}[k]}
+function chart(){const k=mode,lin=el("linear").checked,[low,high]=limits(k),zz=Array.from({length:600},(_,i)=>low+(high-low)*i/599),xx=zz.map(z=>xvalue(k,z,lin)),yy=zz.map(z=>response(p,k,z)),px=xvalue(k,p[k],lin),py=response(p,k,p[k]),ymin=Math.min(0,...yy),ymax=Math.max(0,...yy),dy=Math.max(ymax-ymin,1e-9),xmin=k!=="l"||lin?Math.min(...xx,0):Math.min(...xx),xmax=Math.max(...xx),dx=xmax-xmin,lo=xmin-.025*dx,hi=xmax+.035*dx,bot=ymin-.055*dy,top=ymax+.10*dy;
+const l=82,r=542,t=18,b=480,XX=z=>l+(r-l)*(z-lo)/(hi-lo),YY=z=>b-(b-t)*(z-bot)/(top-bot);let s="";
+for(const z of ticks(lo,hi,6))s+=L(XX(z),t,XX(z),b,'class="grid"')+text(XX(z),b+17,f(z),'class="tick"');
+for(const z of ticks(bot,top,7))s+=L(l,YY(z),r,YY(z),'class="grid"')+text(l-6,YY(z)+4,f(z),'class="tick" style="text-anchor:end"');
+s+=L(l,t,l,b,'class="axis"')+L(l,b,r,b,'class="axis"')+L(l,YY(0),r,YY(0),'stroke="#aab9c4"')+text((l+r)/2,525,xLabel(k,lin))+text(13,(b+t)/2,k==="rate"?idx("U","ind")+" / V":italic("L")+" / mH",'transform="rotate(-90 13 '+((b+t)/2)+')"');
+if(el("curve").checked){let pairs=xx.map((x,i)=>[x,yy[i]]).sort((a,b)=>a[0]-b[0]);s+='<path d="'+pairs.map(([x,y],i)=>(i?"L":"M")+XX(x)+" "+YY(y)).join(" ")+'" fill="none" stroke="'+(k==="rate"?BLUE:PURPLE)+'" stroke-width="2.4"/>'}
+for(const q of points)s+=C(XX(xvalue(k,q.x,lin)),YY(q.y),4.3,'fill="'+GREEN+'" stroke="white" stroke-width=".7"');
+s+=C(XX(px),YY(py),6,'fill="'+ORANGE+'" stroke="white" stroke-width=".7"');el("chart").innerHTML=s;el("chart-title").textContent=k==="rate"?"Selbstinduktionsspannung":"Abhängigkeit der Induktivität";
+el("curve-key").hidden=!el("curve").checked;el("curve-key").style.color=k==="rate"?BLUE:PURPLE;el("points-key").hidden=!points.length;el("chart-note").textContent="Messpunkte: "+points.length+" · Übrige Parameter werden konstant gehalten."}
+function updateTable(){let k=mode;const labs={N:"<i>n</i>",A:"<i>A</i> / cm²",l:"<i>l</i> / cm",mu:"<i>μ</i><sub>r</sub>",rate:"d<i>I</i>/d<i>t</i> / (A/s)"};el("measure-x").innerHTML=labs[k];el("measure-y").innerHTML=k==="rate"?"<i>U</i><sub>ind</sub> / V":"<i>L</i> / mH";el("measurements").innerHTML=points.map(q=>"<tr><td>"+f(q.x)+"</td><td>"+f(q.y)+"</td></tr>").join("")}
+function draw(){const r=quantities(p);el("diagram").innerHTML=diagram(r);el("short-warning").hidden=r.aspect>=4;el("formulas").hidden=!el("formula").checked;let core=el("core-note");core.hidden=p.mu<=1;core.textContent=Math.abs(r.B)>1?"Große Flussdichte: Kernsättigung nicht berücksichtigt.":"Linearer, vollständig gefüllter Kern; keine Sättigung.";core.className="note"+(Math.abs(r.B)>1?" model-warning":"");
+const rows=[["<i>L</i>",f(r.L*1000)+" mH",PURPLE],["<i>B</i>",f(r.B*1000)+" mT",BLUE],["<i>Φ</i> (pro Windung)",f(r.phi*1e6)+" µWb",BLUE],["<i>Ψ</i> = <i>nΦ</i>",f(r.psi*1000)+" mWb",BLUE],["<i>U</i><sub>ind</sub>",f(r.Uind)+" V",RED]];el("results").innerHTML=rows.map(([a,b,c])=>'<tr style="color:'+c+'"><td>'+a+'</td><td>'+b+'</td></tr>').join("");updateTable();chart()}
+function choose(){mode=el("mode").value;points=[];el("linear").checked=false;el("status").textContent="";syncAll();draw()}
+el("mode").addEventListener("change",choose);for(const k of ["curve","linear","formula"])el(k).addEventListener("change",draw);
+el("take").addEventListener("click",()=>{addPoint(p,mode,points);el("status").textContent="";draw()});
+el("clear").addEventListener("click",()=>{points=[];el("status").textContent="";draw()});
+el("reset").addEventListener("click",()=>{Object.assign(p,DEFAULT);el("mode").value="N";el("curve").checked=false;el("formula").checked=true;choose()});
+initControls();syncAll();draw();
+</script></body></html>
