@@ -8,6 +8,6 @@
 | 04 | [Fallender Magnet durch eine Spule](04_fallender_magnet/README.md) | freigegeben | [verfügbar](https://kn-rbg.github.io/Physik_Induktion/simulationen/04_fallender_magnet/simulation.html); Praxistest offen |
 | 05 | [Lenz’sche Regel](05_lenzsche_regel/README.md) | freigegeben | [verfügbar](https://kn-rbg.github.io/Physik_Induktion/simulationen/05_lenzsche_regel/simulation.html); Praxistest offen |
 | 06 | [Wirbelstrombremse und Waltenhofen’sches Pendel](06_wirbelstrombremse/README.md) | freigegeben | [verfügbar](https://kn-rbg.github.io/Physik_Induktion/simulationen/06_wirbelstrombremse/simulation.html); Praxistest offen |
-| 07 | [Selbstinduktion beim Ein- und Ausschalten](07_selbstinduktion/README.md) | verfügbar; Praxistest offen | ausstehend |
+| 07 | [Selbstinduktion beim Ein- und Ausschalten](07_selbstinduktion/README.md) | freigegeben | [verfügbar](https://kn-rbg.github.io/Physik_Induktion/simulationen/07_selbstinduktion/simulation.html); Praxistest offen |
 
 Alle weiteren Simulationen siehe [Projektplan](../PROJEKTPLAN.md).

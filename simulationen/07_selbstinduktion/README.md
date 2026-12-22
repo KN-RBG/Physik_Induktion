@@ -1,5 +1,11 @@
 # 07 – Selbstinduktion beim Ein- und Ausschalten
 
+## HTML-Version
+
+[Simulation im Browser öffnen](https://kn-rbg.github.io/Physik_Induktion/simulationen/07_selbstinduktion/simulation.html)
+
+HTML-Version mit denselben Versuchsanordnungen, unabhängiger Tangente und analytischem Modell. JavaScript-Modelltests bestanden; interaktiver Browsertest auf Zielgeräten offen.
+
 ## Python-Version
 
 ```bash
@@ -31,4 +37,4 @@ Das Modell benutzt die analytischen RL-Lösungen und nimmt konstante Induktivit�
 python selbstinduktion.py --test
 ```
 
-Zehn automatische Modell- und Darstellungstests bestanden. Interaktiver GUI-Praxistest offen.
+Zehn automatische Modell- und Darstellungstests bestanden. Python-Version freigegeben.
