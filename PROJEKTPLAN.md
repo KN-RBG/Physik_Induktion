@@ -12,7 +12,7 @@ Abgestimmt auf Unterrichtsskript Kapitel 3, Kursstufe JG1/JG2.
 | 06 | Wirbelstrombremse und Waltenhofen’sches Pendel | Python freigegeben, HTML verfügbar; HTML-Praxistest offen |
 | 07 | Selbstinduktion beim Ein- und Ausschalten | Python freigegeben, HTML verfügbar; HTML-Praxistest offen |
 | 08 | Induktivität einer Spule | Python freigegeben, HTML verfügbar; HTML-Praxistest offen |
-| 09 | Energie des Magnetfeldes | geplant |
+| 09 | Energie des Magnetfeldes | Python implementiert; Praxistest offen |
 | 10 | Erzeugung sinusförmiger Wechselspannung | geplant |
 | 11 | Effektivwerte bei Wechselstrom | geplant |
 | 12 | Widerstand, Kondensator und Spule im Wechselstromkreis | geplant |
