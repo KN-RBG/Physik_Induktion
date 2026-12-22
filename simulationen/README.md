@@ -13,6 +13,6 @@
 | 09 | [Energie des Magnetfeldes](09_energie_magnetfeld/README.md) | freigegeben | [verfügbar](https://kn-rbg.github.io/Physik_Induktion/simulationen/09_energie_magnetfeld/simulation.html); Praxistest offen |
 | 10 | [Erzeugung sinusförmiger Wechselspannung](10_wechselspannung/README.md) | freigegeben | [verfügbar](https://kn-rbg.github.io/Physik_Induktion/simulationen/10_wechselspannung/simulation.html); Praxistest offen |
 | 11 | [Effektivwerte bei Wechselstrom](11_effektivwerte/README.md) | freigegeben | [verfügbar](https://kn-rbg.github.io/Physik_Induktion/simulationen/11_effektivwerte/simulation.html); Praxistest offen |
-| 12 | [Widerstand, Kondensator und Spule im Wechselstromkreis](12_wechselstromwiderstaende/README.md) | [Prototyp zur Erprobung](12_wechselstromwiderstaende/wechselstromwiderstaende.py) | folgt nach Freigabe |
+| 12 | [Widerstand, Kondensator und Spule im Wechselstromkreis](12_wechselstromwiderstaende/README.md) | freigegeben | [verfügbar](https://kn-rbg.github.io/Physik_Induktion/simulationen/12_wechselstromwiderstaende/simulation.html); Praxistest offen |
 
 Alle weiteren Simulationen siehe [Projektplan](../PROJEKTPLAN.md).
