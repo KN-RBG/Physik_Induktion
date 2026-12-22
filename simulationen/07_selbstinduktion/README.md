@@ -13,8 +13,8 @@ Python mit Tkinter ist erforderlich.
 
 - Untersuchung **Einschalten**, **Ausschalten** (Spule zuvor stationär bestromt) oder **Ein- und Ausschalten** auswählen. Im kombinierten Versuch kann der Ausschaltzeitpunkt eingestellt werden.
 - Quellenspannung, Induktivität, ohmschen Spulenwiderstand und Parallelwiderstand einstellen. Schieberegler und direkte Zahleneingabe (Enter) sind möglich.
-- Start/Pause, Anfang, Zeitlupe und Zeitmarke in beiden Diagrammen verwenden. Die Kurven werden nur bis zum aktuellen Messzeitpunkt gezeichnet.
-- Tangente und Steigungsdreieck im Stromdiagramm bei Bedarf zuschalten; die Momentanwerte zeigen die Stromänderungsrate und die Formel zur Bestimmung von L.
+- Start/Pause, Anfang, Zeitlupe und Zeitmarke (im Spannungsdiagramm bzw. bei ausgeschalteter Tangente in beiden Diagrammen) verwenden. Die Kurven werden nur bis zum aktuellen Messzeitpunkt gezeichnet.
+- Tangente und Steigungsdreieck im Stromdiagramm zuschalten. Den Tangentenpunkt unabhängig vom Messzeitpunkt über den Schieberegler/das Eingabefeld oder durch Anklicken/Ziehen auf der bereits gezeichneten Stromkurve auswählen. Der Punkt bleibt während der Wiedergabe fest; bei einem noch nicht erreichten Zeitpunkt erscheint die Tangente erst, sobald die Kurve ihn erreicht. Unter dem Stromdiagramm stehen Zeit, Stromstärke und Steigung am Tangentenpunkt. Direkt am Umschaltpunkt wird die rechtsseitige Ableitung angezeigt.
 - Die zusätzlichen Spannungen (Spulenklemmenspannung und Spannungsabfall am ohmschen Spulenwiderstand) lassen sich ausblenden.
 
 ## Modell und Vorzeichen
@@ -31,4 +31,4 @@ Das Modell benutzt die analytischen RL-Lösungen und nimmt konstante Induktivit�
 python selbstinduktion.py --test
 ```
 
-Neun automatische Modell- und Darstellungstests bestanden. Interaktiver GUI-Praxistest offen.
+Zehn automatische Modell- und Darstellungstests bestanden. Interaktiver GUI-Praxistest offen.

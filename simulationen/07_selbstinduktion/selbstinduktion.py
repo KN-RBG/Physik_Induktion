@@ -13,7 +13,7 @@ from matplotlib.patches import Rectangle, Arc, FancyArrowPatch
 from matplotlib.ticker import FuncFormatter, MaxNLocator
 INK="#253946"; BLUE="#246da3"; GREEN="#21815e"; ORANGE="#b97536"; RED="#ba3b42"; PURPLE="#805ca4"; GREY="#7a8791"
 ON="Einschalten"; OFF="Ausschalten"; BOTH="Ein- und Ausschalten"
-DEFAULT=dict(U=6.,L=20.,Rs=10.,R2=10.,T=8.,ts=4.,t=0.)
+DEFAULT=dict(U=6.,L=20.,Rs=10.,R2=10.,T=8.,ts=4.,t=0.,ttan=0.)
 PARAMS=[
  ("U","U₀","V",1.,30.,.5,1),("L","L","H",.1,200.,.1,1),
  ("Rs","Rₛₚ","Ω",1.,100.,.5,1),("R2","R₂","Ω",1.,1000.,1.,1),
@@ -139,26 +139,36 @@ def draw(fig,p,mode,show_tangent=False,show_volt=True):
     prepare(a,"Stromstärken",r"$I$ / mA",["I","I2"],1000)
     for key,c,lab in [("I",BLUE,r"$I_{\mathrm{Sp}}$"),("I2",ORANGE,r"$I_2$")]:
         a.plot(tv,v[key]*1000,color=c,lw=2.1,label=lab);a.plot(t,float(r[key])*1000,"o",color=c,ms=5,zorder=7)
-    if show_tangent:
-        slope=float(r["dI"])*1000;y=float(r["I"])*1000
+    ttan=p.get("ttan",0.)
+    if show_tangent and ttan<=t+1e-10:
+        rt=model(p,ttan,mode)
+        slope=float(rt["dI"])*1000;y=float(rt["I"])*1000
+        a.plot(ttan,y,"o",color=PURPLE,ms=7,zorder=8,mec="white",mew=.7,label=r"Tangentenpunkt")
+        phase="Einschalten" if rt["on"] else "Ausschalten"
+        if mode==BOTH and abs(ttan-p["ts"])<1e-10:phase+=" (rechtsseitig)"
+        a.text(.0,-.20,r"$t_\mathrm{T}$ = "+f(ttan)+" s,  "+r"$I_\mathrm{Sp}(t_\mathrm{T})$ = "+f(y)+" mA,  "+r"$\mathrm{d}I_\mathrm{Sp}/\mathrm{d}t$ = "+f(slope)+" mA/s",
+               transform=a.transAxes,color=PURPLE,fontsize=9,va="top")
+        a.text(.0,-.27,phase,transform=a.transAxes,color=PURPLE,fontsize=8,va="top")
         # choose a one-sided triangle with constrained vertical rise and duration
         lo,hi=a.get_ylim();dt=min(.25*p["T"],.65*(hi-lo)/max(abs(slope),1e-15))
-        phase_lo=p["ts"] if mode==BOTH and not r["on"] else 0.
-        phase_hi=p["ts"] if mode==BOTH and r["on"] else p["T"]
+        phase_lo=p["ts"] if mode==BOTH and not rt["on"] else 0.
+        phase_hi=p["ts"] if mode==BOTH and rt["on"] else p["T"]
         # Select the longer visible tangent segment in the same switching phase.
         def allowed(sign,space):
             dy=sign*slope
             limit=(hi-y)/dy if dy>0 else (lo-y)/dy if dy<0 else float("inf")
             return max(0.,min(dt,space,.90*limit))
-        dr=allowed(1,phase_hi-t);dl=allowed(-1,t-phase_lo)
+        dr=allowed(1,phase_hi-ttan);dl=allowed(-1,ttan-phase_lo)
         sign=1 if dr>=dl else -1
         dt=dr if sign>0 else dl
         if dt>1e-10:
-            xx=t+sign*dt;yy=y+slope*sign*dt
-            a.plot([t,xx],[y,yy],color=PURPLE,ls="--",lw=1.6,label="Tangente")
-            a.plot([t,xx,xx],[y,y,yy],color=PURPLE,ls=":",lw=1.5)
-            a.annotate(r"$\Delta t$ = "+f(dt)+" s",((t+xx)/2,y),xytext=(0,-13),textcoords="offset points",ha="center",color=PURPLE,fontsize=9,clip_on=True)
+            xx=ttan+sign*dt;yy=y+slope*sign*dt
+            a.plot([ttan,xx],[y,yy],color=PURPLE,ls="--",lw=1.6,label="Tangente")
+            a.plot([ttan,xx,xx],[y,y,yy],color=PURPLE,ls=":",lw=1.5)
+            a.annotate(r"$\Delta t$ = "+f(dt)+" s",((ttan+xx)/2,y),xytext=(0,-13),textcoords="offset points",ha="center",color=PURPLE,fontsize=9,clip_on=True)
             a.annotate(r"$\Delta I$ = "+f(slope*dt)+" mA",(xx,(y+yy)/2),xytext=(5 if xx<.76*p["T"] else -5,0),textcoords="offset points",ha="left" if xx<.76*p["T"] else "right",va="center",color=PURPLE,fontsize=9,clip_on=True)
+    elif show_tangent:
+        a.text(.0,-.20,"Tangentenpunkt: "+f(ttan)+" s (noch nicht erreicht)",transform=a.transAxes,color=PURPLE,fontsize=9,va="top")
     a.legend(loc="best",fontsize=9)
     keys=["Uind","Usp","UR"] if show_volt else ["Uind"]
     prepare(b,"Spannungen",r"$U$ / V",keys,1)
@@ -193,10 +203,10 @@ def launch():
         nonlocal pending
         if pending is None:pending=root.after(25,refresh)
     def limits(k):
-        if k=="t":return 0.,p["T"]
+        if k in ("t","ttan"):return 0.,p["T"]
         if k=="ts":return .01,max(.01,p["T"]-.01)
         a=next(x for x in PARAMS if x[0]==k);return a[3],a[4]
-    def digits(k):return 3 if k=="t" else next(x[-1] for x in PARAMS if x[0]==k)
+    def digits(k):return 3 if k in ("t","ttan") else next(x[-1] for x in PARAMS if x[0]==k)
     def sync(keys):
         nonlocal updating
         updating=True
@@ -205,8 +215,11 @@ def launch():
         updating=False
     def set_time(v):
         p["t"]=max(0.,min(p["T"],v));sync(("t",));schedule()
+    def set_tangent(v):
+        p["ttan"]=max(0.,min(p["T"],v));sync(("ttan",));schedule()
     def change(k,v,from_scale=False):
         if updating:return
+        if k=="ttan":set_tangent(v);return
         stop()
         if k=="t":set_time(v);return
         a=next(a for a in PARAMS if a[0]==k);lo,hi=limits(k)
@@ -214,8 +227,8 @@ def launch():
         v=max(lo,min(hi,v))
         if p[k]!=v:
             p[k]=v;p["t"]=0.
-            p["ts"]=max(.01,min(p["ts"],p["T"]-.01))
-        sync((k,"t","ts"));schedule()
+            p["ts"]=max(.01,min(p["ts"],p["T"]-.01));p["ttan"]=min(p["ttan"],p["T"])
+        sync((k,"t","ts","ttan"));schedule()
     def control(parent,k,lab,unit):
         lo,hi=limits(k);frame=ttk.Frame(parent);frame.pack(fill="x",pady=2);top=ttk.Frame(frame);top.pack(fill="x")
         ttk.Label(top,text=lab,font=("Arial",10,"italic")).pack(side="left")
@@ -241,13 +254,20 @@ def launch():
     play=ttk.Button(buttons,text="Start",command=lambda:toggle());play.pack(side="left",expand=True,fill="x",padx=(0,3));ttk.Button(buttons,text="Anfang",command=lambda:rewind()).pack(side="left",expand=True,fill="x")
     control(panel,"t","t","s");ttk.Label(panel,text="Wiedergabegeschwindigkeit").pack(anchor="w")
     ttk.Combobox(panel,textvariable=speed,values=("0,1","0,25","0,5","1,0","2,0"),state="readonly").pack(fill="x")
-    ttk.Checkbutton(panel,text="Tangente mit Steigungsdreieck",variable=tan,command=schedule).pack(anchor="w",pady=3)
+    def tangent_ui():
+        _,scale,_,num=controls["ttan"]
+        state="normal" if tan.get() else "disabled"
+        scale.configure(state=state);num.configure(state=state);schedule()
+    ttk.Checkbutton(panel,text="Tangente mit Steigungsdreieck",variable=tan,command=tangent_ui).pack(anchor="w",pady=3)
+    ttk.Label(panel,text="Tangentenpunkt (unabhängig von t)").pack(anchor="w")
+    control(panel,"ttan","tₜ","s")
+    ttk.Label(panel,text="Tangente aktiv: Punkt im Stromdiagramm auswählen oder ziehen.",wraplength=275,foreground=GREY).pack(anchor="w")
     ttk.Checkbutton(panel,text="Weitere Spannungen anzeigen",variable=volt,command=schedule).pack(anchor="w",pady=2)
     section("Schaltung");param(panel,"U","Quellenspannung");param(panel,"L","Induktivität");param(panel,"Rs","Ohmscher Spulenwiderstand");param(panel,"R2","Parallelwiderstand")
     section("Zeit");param(panel,"T","Messdauer")
     sw_frame=ttk.Frame(panel);sw_frame.pack(fill="x");param(sw_frame,"ts","Zeitpunkt des Ausschaltens")
     ttk.Button(panel,text="Zurücksetzen",command=lambda:reset()).pack(fill="x",pady=7)
-    ttk.Label(panel,text="Zeitmarke im Diagramm anklicken oder ziehen. Positive Ströme: vom oberen zum unteren Knoten.",wraplength=275,foreground=GREY).pack(anchor="w",pady=4)
+    ttk.Label(panel,text="Messzeitpunkt: im Spannungsdiagramm anklicken oder ziehen. Positive Ströme: vom oberen zum unteren Knoten.",wraplength=275,foreground=GREY).pack(anchor="w",pady=4)
     def wave_ui():
         if mode.get()==BOTH:
             if not sw_frame.winfo_manager():sw_frame.pack(fill="x",before=panel.winfo_children()[-2])
@@ -271,17 +291,22 @@ def launch():
         playing=True;last=time.monotonic();play.configure(text="Pause");timer=root.after(40,tick)
     def changed():stop();wave_ui();set_time(0.)
     def reset():
-        stop();p.update(DEFAULT);mode.set(ON);tan.set(False);volt.set(True);speed.set("1,0");sync(controls);wave_ui();schedule()
+        stop();p.update(DEFAULT);mode.set(ON);tan.set(False);volt.set(True);speed.set("1,0");sync(controls);wave_ui();tangent_ui();schedule()
     def press(e):
         nonlocal drag
-        if e.inaxes in axes and e.xdata is not None:stop();drag=True;set_time(e.xdata)
+        if e.inaxes not in axes or e.xdata is None or e.button!=1:return
+        if tan.get() and e.inaxes==axes[0]:
+            drag="tangent";set_tangent(min(p["t"],e.xdata))
+        else:
+            stop();drag="time";set_time(e.xdata)
     def move(e):
-        if drag and e.inaxes in axes and e.xdata is not None:set_time(e.xdata)
+        if drag=="tangent" and e.inaxes==axes[0] and e.xdata is not None:set_tangent(min(p["t"],e.xdata))
+        elif drag=="time" and e.inaxes in axes and e.xdata is not None:set_time(e.xdata)
     def release(e):
         nonlocal drag
         drag=False
     canvas.mpl_connect("button_press_event",press);canvas.mpl_connect("motion_notify_event",move);canvas.mpl_connect("button_release_event",release)
-    wave_ui();sync(controls);refresh();root.mainloop()
+    wave_ui();sync(controls);tangent_ui();refresh();root.mainloop()
 
 class ModelTests(unittest.TestCase):
     def test_on(self):
@@ -309,11 +334,20 @@ class ModelTests(unittest.TestCase):
         p=DEFAULT
         for m in (ON,OFF,BOTH):
             t,z=trace(p,m,1.3);self.assertAlmostEqual(t[-1],1.3);self.assertTrue(np.all(t<=1.3));self.assertTrue(np.all(np.diff(t)>=0))
+    def test_fixed_tangent(self):
+        fig=Figure(figsize=(11,7.5));p=dict(DEFAULT,t=3.,ttan=1.)
+        for t in (3.,5.):
+            p["t"]=t;a,_=draw(fig,p,ON,True,True)
+            point=next(l for l in a.lines if l.get_label()=="Tangentenpunkt")
+            self.assertAlmostEqual(float(point.get_xdata()[0]),1.)
+            self.assertAlmostEqual(float(point.get_ydata()[0]),float(model(p,1.,ON)["I"])*1000)
+        p["t"]=.5;a,_=draw(fig,p,ON,True,True)
+        self.assertFalse(any(l.get_label()=="Tangentenpunkt" for l in a.lines))
     def test_render(self):
         from matplotlib.backends.backend_agg import FigureCanvasAgg
         fig=Figure(figsize=(11,7.5));c=FigureCanvasAgg(fig)
         for m in (ON,OFF,BOTH):
-            p=dict(DEFAULT,t=4.3);draw(fig,p,m,True,True);c.draw()
+            p=dict(DEFAULT,t=4.3,ttan=2.);draw(fig,p,m,True,True);c.draw()
 if __name__=="__main__":
     if "--test" in sys.argv:unittest.main(argv=[sys.argv[0]])
     else:launch()
