@@ -90,9 +90,9 @@ def schematic(ax,p,mode,r):
         nturn=max(4,min(9,round(p["lc"]/.6)))
         for yy in np.linspace(y+coil_h/2,y-coil_h/2,nturn):
             ax.add_patch(Arc((0,yy),2*radius,.34,theta1=0,theta2=180,color=ORANGE,lw=1.2,alpha=.72,zorder=1))
-    # Magnet (N side red, S side blue), physical axial length; width schematic.
+    # Magnet (N side red, S side green), physical axial length; width schematic.
     zm=float(r["z"]);ym=Y(zm);hm=abs(Y(zm-p["lm"]/200)-Y(zm+p["lm"]/200));w=.78
-    colors=(RED,BLUE) if p["pol"]==1 else (BLUE,RED);letters=("N","S") if p["pol"]==1 else ("S","N")
+    colors=(RED,GREEN) if p["pol"]==1 else (GREEN,RED);letters=("N","S") if p["pol"]==1 else ("S","N")
     for j in (0,1):
         y=ym+(1-j)*hm/2
         ax.add_patch(Rectangle((-w/2,y-hm/2),w,hm/2,fc=colors[j],ec=INK,lw=.8,zorder=3))

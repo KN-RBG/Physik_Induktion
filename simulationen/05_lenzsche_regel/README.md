@@ -31,4 +31,10 @@ Idealisierte Schienen, homogenes Feld, rein ohmscher Stromkreis; keine Selbstind
 
 ## Status
 
-8 automatisierte Modell- und Rendering-Testgruppen bestanden. Python vom Nutzer freigegeben. HTML: 1.488 Modellfälle mit Python verglichen, simulierte DOM-Bedienprüfung bestanden. Echter Browser-/Gerätetest noch offen.
+8 automatisierte Modell- und Rendering-Testgruppen bestanden. Python vom Nutzer freigegeben. HTML: 1.488 Modellfälle mit Python verglichen, simulierte DOM-Bedienprüfung bestanden. Damals echter Browser-/Gerätetest noch offen; danach V1.1 geprüft und freigegeben (siehe unten).
+
+## V1.1 – 25.12.2026
+
+Südpol des schematischen Stabmagneten grün (`#21815e`) statt blau; Nordpol weiterhin rot. Die physikalischen Modelle, Feld- und Diagrammfarben, übrige Darstellung und Adressen bleiben unverändert. Python- und HTML-Fassung ausdrücklich zur Veröffentlichung freigegeben.
+
+Regression: 8 Python-Modelltests, 4 Python-Darstellungsprüfungen und 15 Chromium-Browserprüfungen einschließlich beider Magnetpolungen bei 1920 × 1080, 1366 × 768 und 1024 × 768 bestanden. Native Windows-Ausführung nicht erneut geprüft.

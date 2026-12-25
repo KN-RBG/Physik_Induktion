@@ -119,8 +119,8 @@ def magnet_diagram(ax,p,r,closed,direction,show_fields=True):
     right=xring-max(.55,h*scale);left=right-max(1.1,p["lm"]*scale);left=max(.3,left);width=right-left
     mh=.48;pol=p["pol"];mid=(left+right)/2
     ax.plot([.35,11.6],[y,y],ls="--",color="#a4b4bc",lw=.8,zorder=0)
-    ax.add_patch(Rectangle((left,y-mh),width/2,2*mh,fc=BLUE if pol==1 else RED,ec=INK,lw=1,zorder=3))
-    ax.add_patch(Rectangle((mid,y-mh),width/2,2*mh,fc=RED if pol==1 else BLUE,ec=INK,lw=1,zorder=3))
+    ax.add_patch(Rectangle((left,y-mh),width/2,2*mh,fc=GREEN if pol==1 else RED,ec=INK,lw=1,zorder=3))
+    ax.add_patch(Rectangle((mid,y-mh),width/2,2*mh,fc=RED if pol==1 else GREEN,ec=INK,lw=1,zorder=3))
     for xx,lab in ((left+width/4,"S" if pol==1 else "N"),(right-width/4,"N" if pol==1 else "S")):
         ax.text(xx,y+(.0 if width>.75 else .77),lab,ha="center",va="center",color="white" if width>.75 else INK,fontsize=9,fontweight="bold",zorder=5)
     rr=1.35+.3*(p["r"]-3)/5

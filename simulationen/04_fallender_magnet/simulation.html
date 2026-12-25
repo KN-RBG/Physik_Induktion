@@ -54,7 +54,7 @@ function diagram(r){const [start,end]=bounds(p,mode),top=start-p.lm/200,bot=end+
 let s=L(x,10,x,392,'stroke="#a4b4bc" stroke-dasharray="4 4"');
 const arc=(y,front)=>'<path d="M'+LL+' '+y+' A'+rx+' 6 0 0 '+(front?0:1)+' '+R+' '+y+'" stroke="'+ORANGE+'" stroke-width="'+(front?2:1.4)+'" opacity="'+(front?1:.72)+'" fill="none"/>';
 for(const y of cy){s+='<rect x="'+LL+'" y="'+(y-ch/2)+'" width="'+(2*rx)+'" height="'+ch+'" fill="#fbf4e8" opacity=".65"/>';for(let i=0;i<nt;i++)s+=arc(y-ch/2+i*ch/(nt-1),false)}
-const ym=Y(r.z),hm=Math.abs(Y(r.z+p.lm/200)-Y(r.z-p.lm/200)),w=32,colors=p.pol===1?[RED,BLUE]:[BLUE,RED],letters=p.pol===1?["N","S"]:["S","N"];
+const ym=Y(r.z),hm=Math.abs(Y(r.z+p.lm/200)-Y(r.z-p.lm/200)),w=32,colors=p.pol===1?[RED,GREEN]:[GREEN,RED],letters=p.pol===1?["N","S"]:["S","N"];
 for(let j=0;j<2;j++)s+='<rect x="'+(x-w/2)+'" y="'+(ym-hm/2+j*hm/2)+'" width="'+w+'" height="'+hm/2+'" fill="'+colors[j]+'" stroke="'+INK+'" stroke-width=".8"/>';
 for(const y of cy)for(let i=0;i<nt;i++)s+=arc(y-ch/2+i*ch/(nt-1),true);
 for(let j=0;j<2;j++){const yy=ym-hm/4+j*hm/2;if(hm>25)s+=text(x,yy+4,letters[j],'style="font-weight:bold;fill:white;font-size:12px"');else s+=text(x-w/2-9,yy+3,letters[j],color(colors[j]))}
